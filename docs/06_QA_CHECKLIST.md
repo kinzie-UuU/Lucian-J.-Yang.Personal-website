@@ -1,124 +1,71 @@
-# QA Checklist
+# Current QA checklist
 
-## Basic Open
+## Build and deployment resources
 
-- [ ] Start a local static server with `python -m http.server 4180`.
-- [ ] Open `http://127.0.0.1:4180/index.html`.
-- [ ] Page loads without a blank screen.
-- [ ] Fonts load acceptably.
-- [ ] No missing image/video/model icons or network 404s are visible.
-- [ ] Browser console has no site `error`.
+- [ ] `node tools/build.js` regenerates bundles and HTML content versions.
+- [ ] `node tools/build.js --check` passes without writing.
+- [ ] If the release tools changed, `node --test tools/build-contract.test.js` passes (isolated fixture; no project build writes).
+- [ ] `node tools/check-project.js` passes, including deployment exclusions and social images.
+- [ ] All touched JavaScript passes `node --check`.
+- [ ] Local server opens the page without site console errors or missing resources.
+- [ ] After an authorized deployment, verify the actual domain/release and run `node tools/check-deployed-assets.js https://www.lucianyang.cn/` as appropriate.
 
-## Entry
+## Entry / Hero / About
 
-- [ ] 3D key canvas is visible.
-- [ ] No extra lock-core target, ring, or UI marker is visible behind the key.
-- [ ] Progress text and bottom progress bar advance.
-- [ ] Key remains front-facing while completing one clean screen-plane turn during loading.
-- [ ] Auto-enter fires when key progress reaches 100%.
-- [ ] Unlock moment shows a slight key insertion and clean fade into the curtain.
-- [ ] With a user scroll/touch/click gesture and sound enabled, the unlock click lands near the key insertion.
-- [ ] Scroll/touch on entry can also enter the site.
-- [ ] Entry curtain transition completes and `body.has-entered` is applied.
-- [ ] Bottom avatar dock expands on hover/click without replaying Entry.
-- [ ] Returning to entry closes gallery state.
-- [ ] Entry key replay starts again and auto-enters again.
+- [ ] Year marquee and progress appear, then auto-enter on desktop and mobile.
+- [ ] Reload starts Entry again and releases scroll normally after entry.
+- [ ] Entry wheel/touch gesture also enters.
+- [ ] Avatar returns to Hero; it does not promise Entry replay.
+- [ ] CRT packaging image and wordmark fit the screen.
+- [ ] Hero/About down/up curtain handoffs finish without stuck scroll or overlay.
+- [ ] Portrait fallback displays; video loads near About and scrubs as expected.
+- [ ] Fresh idle entry requests no MP4/MP3. Sound defaults off, respects saved preference, and starts only after activation.
+- [ ] Back/Forward and background-tab return preserve navigation, scroll release, and a single portrait animation loop.
 
-## Hero
+## Services / Works
 
-- [ ] Liquid glass field is visible after entry and does not block interaction.
-- [ ] Hero CRT video loads from `images/works/aigc-video/莉栗说新年篇.mp4`.
-- [ ] Hero wordmark and CRT broadcast are visible and balanced on desktop/mobile.
-- [ ] Hero CRT video stays centered and does not break the layout.
-- [ ] Hero-to-About and About-to-Hero both lock the current stage first; downward/upward wheel, touch, or key input starts the black curtain, then lands on the target stage.
+- [ ] Six service accordion panels react to hover/focus/click and language change.
+- [ ] Natural scrolling reaches Works.
+- [ ] Six carousel cards respond to arrows, keyboard, wheel, and mobile swipe.
+- [ ] First/last carousel boundaries release wheel scrolling.
+- [ ] Clicking an active card opens the matching case; selecting another card updates the image/title coherently.
+- [ ] Every featured row shows a working hover image; no excluded JPG is referenced.
+- [ ] Case overlay scrolls internally with wheel/touch/keyboard; the background carousel/page does not move.
+- [ ] Open case copy refreshes between Chinese and English.
+- [ ] Case Escape/close works and returns focus without a stuck page lock.
+- [ ] Brand and AI rows/cards open their Gallery by click and keyboard.
+- [ ] Gallery browse/detail/back/close works; open Gallery text refreshes on language change.
+- [ ] Case close/language controls remain on screen after long internal scrolling; English cover title/description fit 320px and 390px widths.
+- [ ] Gallery focuses close on entry, back on detail, and the originating project on return. Internal language buttons remain usable while background controls are inert.
+- [ ] Gallery horizontal drag or pointer cancellation does not open a detail; browser Ctrl-wheel zoom is not intercepted.
+- [ ] Services intro and cards do not overlap at 1280/1440px; English details fit mobile, and keyboard arrows/Home/End select panels.
 
-## About / Portrait
+## Navigation / Contact / Clients
 
-- [ ] Portrait video or fallback image displays.
-- [ ] Portrait reveal progresses from dark/blurred to visible.
-- [ ] Video scrub follows scroll without obvious jumps.
-- [ ] About text becomes readable after portrait reveal.
-- [ ] Toolkit tags wrap without overflow.
-- [ ] About scrolls directly into Services.
+- [ ] Bottom dock expands and reaches About, Services, Works, and Contact.
+- [ ] Chinese/English update the header, carousel, rows, overlays, Services, and Contact.
+- [ ] Email address is visible; copy success and clipboard refusal produce truthful feedback.
+- [ ] Contact form creates an email draft with the expected recipient/subject/body; no sent-mail claim appears.
+- [ ] Gmail alternative, social links, and QR modal work. Automation must not send mail or launch actual compose applications.
+- [ ] Client marquee stops when outside the viewport or reduced motion is requested.
+- [ ] WeChat loads its QR image on demand, traps focus, closes with Escape/backdrop, and restores focus to its trigger. Closed modal controls are not tabbable.
+- [ ] Rapid sound toggles and switching tabs do not restart muted music; unsupported/refused fullscreen reports its actual state.
 
-## Services
+## Desktop / mobile
 
-- [ ] Services section appears after About.
-- [ ] Services statement block is visible.
-- [ ] Gradient accordion renders all six services.
-- [ ] Hover/focus/click updates the active service card.
-- [ ] Service copy rebuilds after language switch.
-- [ ] Scrolling continues naturally from Services into Works.
+- [ ] No horizontal document overflow at 1440px or 390px widths.
+- [ ] Top controls remain readable and do not overlap the clock.
+- [ ] Carousel, rows, portrait, Services, case/gallery, and Contact fit the viewport.
+- [ ] Touch scrolling stays in the active overlay.
 
-## Works / Gallery
+## Automated browser smoke
 
-- [ ] Works list shows five rows.
-- [ ] Hover preview does not block clicking.
-- [ ] Keyboard activation opens a works row.
-- [ ] Mouse/touch click opens a works row.
-- [ ] Bottom-nav Works reaches the Works section; Works rows launch categories.
-- [ ] Gallery opens with items.
-- [ ] Gallery back button works.
-- [ ] Gallery close button works.
-- [ ] Detail view opens and returns.
-- [ ] Gallery labels update after language switch.
+Run `node tools/runtime-smoke-check.js` with Node.js 22+ and Chrome/Edge installed (`CHROME_BIN` may override its location). It creates an isolated temporary browser profile and a local server that honors `.vercelignore`.
 
-## Clients
+The check covers desktop/mobile Entry and reload, carousel controls, real CDP wheel/touch/key input, case internal scrolling/background isolation, language refresh, Brand/AI Gallery detail/back/close, avatar Hero return, overflow, resource failures, and runtime/console errors. It does not substitute for visual inspection, real iPhone/Safari testing, or live deployment verification.
 
-- [ ] Clients section appears after Contact in the current document flow.
-- [ ] Client marquee moves unless reduced motion is active.
-- [ ] Clients text is readable.
-- [ ] Clients is not shown in bottom navigation.
+Regression assertions also cover long-case control visibility, English case cover bounds, Gallery focus restoration and internal language controls, and WeChat Tab/Escape focus behavior. Run `node --test tools/portrait-motion-lifecycle.test.js tools/audio-runtime.test.js` for deterministic lifecycle/race checks and the cold-cache performance command in `MAINTENANCE.md` for loading evidence.
 
-## Contact
+After an isolated Entry/navigation correction, `node tools/runtime-smoke-check.js --navigation-only` checks immediate Entry → Works and Hero → Works on both viewports. It is a targeted regression check, not a substitute for the complete smoke run.
 
-- [ ] Contact section appears after Works/Gallery overlay markup.
-- [ ] Top-right arrow reaches Contact.
-- [ ] Bottom nav Contact reaches Contact.
-- [ ] Bottom nav dock expands to show About, Services, Works, Contact.
-- [ ] Works is reachable through the bottom nav, Services completion, natural scroll, and Works rows.
-- [ ] Contact form fields are usable.
-- [ ] Submit opens Gmail compose or expected compose target.
-- [ ] WeChat QR trigger opens modal.
-- [ ] QR modal closes via close button/backdrop/Escape.
-- [ ] Contact toast appears when expected.
-
-## Language
-
-- [ ] Chinese button sets `html lang="zh-CN"`.
-- [ ] English button sets `html lang="en"`.
-- [ ] Bottom nav labels update.
-- [ ] Works rows update.
-- [ ] Services text updates.
-- [ ] Clients intro updates.
-- [ ] Contact copy updates.
-- [ ] Open gallery copy updates.
-
-## Mobile
-
-- [ ] Entry is usable.
-- [ ] Expanded bottom nav fits four items.
-- [ ] Top controls do not overlap.
-- [ ] Hero model/water/wordmark fit without horizontal overflow.
-- [ ] About text does not overflow.
-- [ ] Services story remains scrollable.
-- [ ] Works rows are readable.
-- [ ] Gallery is usable.
-- [ ] Clients marquee/text does not overflow.
-- [ ] Contact form stacks cleanly.
-
-## Automated Checks
-
-```bash
-node tools/check-project.js
-node --check script.js
-node --check site-data.js
-```
-
-Run `node --check` for every touched `scripts/*.js` file after JS edits.
-
-For broader browser smoke QA:
-
-```bash
-node tools/runtime-smoke-check.js
-```
+For portrait media changes, `node tools/runtime-smoke-check.js --portrait-only` checks real browser seekability and scroll-driven frame advancement on both viewports. The smoke server serves Content-Length and byte-range (206) responses, like production. Use `node tools/local-proxy-server.js` for manual video QA; Python SimpleHTTP may report a ready video with `seekable=[[0,0]]` and fail every seek.

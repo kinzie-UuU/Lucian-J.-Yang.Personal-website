@@ -2,27 +2,27 @@
 
 ## Project Overview
 
-This is Lucian J. Yang's personal packaging-design portfolio. It is a pure static site with `index.html` as the only page entry. The site directly loads modular CSS, plain browser JavaScript, local images, GLB/GLTF models, video, audio, and fonts.
+This is Lucian J. Yang's personal packaging-design portfolio. It is a static site with `index.html` as the only page entry. Source CSS and plain JavaScript are concatenated by `tools/build.js` into committed `dist/` assets. Images, portrait video, audio, and fonts remain static assets.
 
-Do not migrate it to React, Vue, Next, Vite, or any other framework. There is no package manager, bundler, or install step.
+Do not migrate it to React, Vue, Next, Vite, or any other framework. The build and verification tools use Node built-ins and need no install step. `package.json` only retains optional font-conversion tooling.
 
 ## Current Stack
 
 - HTML: `index.html`
 - CSS: `styles.css` plus modules under `styles/`
-- JavaScript: ordered plain `<script>` tags with `window.*` runtime bridges
+- JavaScript: ordered plain scripts with `window.*` bridges, concatenated in the explicit `tools/build.js` order
 - Data: `site-data.js`
-- 3D/WebGL: local `three.min.js`, raw WebGL canvases, local model files under `models/`
+- Works: DOM/GSAP carousel and HTML case/gallery overlays; legacy Three.js/model sources are retained but not loaded by the current entry
 - Vendor: local GSAP files under `scripts/vendor/gsap/` for scroll curtain morphing
 - Assets: `images/`, `models/`, `videos/`, `audio/`, `fonts/`
-- Tools: `tools/check-project.js`, `tools/runtime-smoke-check.js`, `tools/local-proxy-server.js`
+- Tools: `tools/build.js`, `tools/check-project.js`, `tools/runtime-smoke-check.js`, `tools/check-deployed-assets.js`, `tools/local-proxy-server.js`
 
 ## Local Run
 
-Prefer a local static server:
+Use the included server for media/interaction QA (it supports HTTP byte ranges):
 
 ```bash
-python -m http.server 4180
+node tools/local-proxy-server.js
 ```
 
 Open:
@@ -31,21 +31,21 @@ Open:
 http://127.0.0.1:4180/index.html
 ```
 
-The Node local proxy is also available:
-
-```bash
-node tools/local-proxy-server.js
-```
+`python -m http.server 4180` is sufficient for basic static preview, but Python's SimpleHTTP server does not provide the byte-range responses needed for reliable portrait-video seeking. Do not diagnose a scrub failure from that server alone.
 
 ## Checks
 
 ```bash
+node tools/build.js
+node tools/build.js --check
 node tools/check-project.js
 node --check script.js
 node --check site-data.js
 ```
 
 After JS edits, run `node --check` on every touched `scripts/*.js` file.
+
+The build updates every local CSS/JS version in `index.html`. `--check` is read-only and fails for missing inputs, stale bundles, manifest hashes, or HTML versions. `check-project.js` also checks runtime asset literals, same-site social images, and `.vercelignore` exclusions.
 
 For fuller browser smoke QA:
 
@@ -56,14 +56,14 @@ node tools/runtime-smoke-check.js
 ## Current Page Systems
 
 - Top meta header: identity, Beijing clock, language switch, sound, fullscreen, contact arrow.
-- Entry: `#entry-screen`, archive year marquee, progress text/bar, auto-enter, scroll/touch enter, Hero return from avatar.
-- Hero: dark CRT AIGC video broadcast, wordmark layer, Hero-to-About curtain.
+- Entry: `#entry-screen`, archive year marquee, progress text/bar, auto-enter, scroll/touch enter. Reload starts Entry again; the avatar returns to Hero.
+- Hero: dark CRT-style featured-work image, wordmark layer, Hero-to-About curtain.
 - About/Portrait: portrait video/fallback, scroll reveal, video scrub, About-to-Services curtain.
-- Services: natural scroll-driven sticky title gate, About handoff cleanup at Services takeover, local WebGL2 black-water PrismaticBurst entry canvas, local WebGL2 time-tunnel canvas, flat in-tunnel service inscription stage.
-- Works: five category rows, hover preview, bottom-nav Works entry, gallery entry.
-- Scroll curtains: Works-to-Contact handoff; Services owns the timed sequence that lands on the Works transition copy screen.
-- Gallery: overlay, category/project browsing, detail page, back/close.
-- Contact: Gmail compose form, social links, WeChat QR modal, toast.
+- Services: statement and six service accordion panels with natural page scrolling.
+- Works: six-card DOM carousel, six packaging case rows, and Brand/AI gallery entries.
+- Scroll curtains: Hero/About and Works/Contact handoffs.
+- Gallery: category/project browsing, detail, back/close; selected packaging projects use a separate case overlay.
+- Contact: email-draft form, visible/copyable email, Gmail alternative, social links, WeChat QR modal, toast.
 - Clients: selected-client marquee and credibility copy.
 - Bottom nav: collapsed avatar dock that expands on hover/click to About / Services / Works / Contact. Works is also reached through natural scroll and Services completion.
 
@@ -77,9 +77,9 @@ node tools/runtime-smoke-check.js
 - `styles/entry-hero-experience.css`: Entry-to-Hero reveal and Hero-to-About black curtain.
 - `styles/about.css`: About/Portrait.
 - `styles/services.css`: Services.
-- `styles/works.css`: Works and transition.
+- `styles/works.css`: Works and transition; `styles/work-carousel.css`: standalone DOM carousel.
 - `styles/clients.css`: Clients.
-- `styles/work-gallery.css`: Gallery.
+- `styles/work-gallery.css`: Gallery; `styles/work-case.css`: packaging case overlay.
 - `styles/contact.css`: Contact.
 - `styles/navigation.css`: top controls and bottom nav.
 - `styles/responsive.css`: cross-section responsive corrections.
@@ -91,23 +91,7 @@ node tools/runtime-smoke-check.js
 
 ## JS Load Order
 
-Keep the order in `index.html` unless the dependency chain is re-audited. Key order:
-
-1. `three.min.js`
-2. `site-data.js`
-3. Hero curtain/state/sequence scripts
-4. `runtime-bridge.js`
-5. `app-bootstrap.js`
-6. language/static text/effect helpers
-7. `script.js`
-8. Hero visual/runtime scripts
-9. Services scripts
-10. Gallery and Works navigation
-11. UI controls, contact, reveal, cursor, Works hover/transition, clock/nav, clients
-12. portrait/about curtain
-13. GSAP vendor and `scroll-curtain-transitions.js`
-14. `entry-key-model.js`
-15. `entry-hero-experience.js`
+Keep the explicit source order in `tools/build.js` unless the dependency chain is re-audited. HTML loads `dist/vendor.js` (GSAP + MorphSVGPlugin), `dist/bundle.js` (data/runtime/features), then `scripts/work-carousel.js`. HTML loads `dist/bundle.css` then `styles/work-carousel.css`. `entry-key-model.js` now owns marquee/progress timing, despite its historical filename.
 
 ## High-Risk Areas
 
@@ -143,10 +127,10 @@ Keep the order in `index.html` unless the dependency chain is re-audited. Key or
 - `node tools/check-project.js` passes.
 - Touched JS files pass `node --check`.
 - Page opens through a local server.
-- Entry key enters and replays.
+- Entry auto-enters on first load and reload; avatar returns to Hero.
 - Console has no site errors.
-- If Hero changed, verify CRT video/scroll.
-- If Services changed, verify the PrismaticBurst entry canvas, time-tunnel canvas, flat in-tunnel service inscription stage, and scroll story.
-- If Works/Gallery changed, verify Works rows, side rail, Gallery open/close/detail/back.
+- If Hero changed, verify CRT image and scroll handoff.
+- If Services changed, verify the six accordion panels and natural scrolling.
+- If Works/Gallery changed, verify carousel click/keyboard/touch/wheel, case scrolling without background navigation, Brand/AI Gallery open/close/detail/back.
 - If copy/language changed, verify `zh-CN` / `en` switching and open Gallery text refresh.
 - If layout changed, verify desktop/mobile horizontal overflow.

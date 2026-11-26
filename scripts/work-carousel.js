@@ -1,195 +1,188 @@
-/* ============================================================================
-   Work Carousel — rotateY fan effect, GSAP spring, wheel navigation
-   Translates the React/Motion tilted-carousel concept into vanilla JS.
-   Core mechanic from: codepen.io/vii120/pen/VYmmdMK
-   Each card: rotateY = (activeIndex - i) * 60 deg
-   Strip:     translateX = -(activeIndex * cardWidth)px
-   ============================================================================ */
+/* Work carousel — the fan animation stays local to the card stage. */
 (() => {
   const section = document.querySelector(".work-carousel-section");
-  if (!section || !window.gsap) return;
+  const stage = section?.querySelector(".wc-stage");
+  const strip = section?.querySelector("#wc-strip");
+  if (!section || !stage || !strip || !window.gsap) return;
 
-  /* ── Data ──────────────────────────────────────────────────────────── */
-  const CARDS = [
-    { key: "oem:2",  title: "24 年中秋", sub: "节令礼盒 · OEM",  src: "images/works/oem/24nianzhongqiu/3.webp" },
-    { key: "oem:1",  title: "24 年端午", sub: "OEM 包装",         src: "images/works/oem/24nianduanwu/2.webp" },
-    { key: "oem:3",  title: "超级粽棒",  sub: "IP 包装 · OEM",    src: "images/works/oem/chaojizongbang/03.webp" },
-    { key: "gift:3", title: "顾家家居",  sub: "礼品福利",          src: "images/works/gift/gujia/方案2效果q.webp" },
-    { key: "gift:7", title: "追觅科技",  sub: "礼品福利 · 科技",  src: "images/works/gift/zhuimi/8888.webp" },
-    { key: "gift:1", title: "安吉尔",    sub: "礼品福利",          src: "images/works/gift/anjier/1.1新.webp" },
+  const cards = [
+    { key: "oem:2", zh: ["24 年中秋", "节令礼盒 · OEM"], en: ["Mid-Autumn 2024", "Seasonal gift boxes · OEM"], src: "images/works/oem/24nianzhongqiu/3.webp" },
+    { key: "oem:1", zh: ["24 年端午", "OEM 包装"], en: ["Dragon Boat 2024", "OEM packaging"], src: "images/works/oem/24nianduanwu/2.webp" },
+    { key: "oem:3", zh: ["超级粽棒", "IP 包装 · OEM"], en: ["Super Zongbang", "Character packaging · OEM"], src: "images/works/oem/chaojizongbang/03.webp" },
+    { key: "gift:3", zh: ["顾家家居", "礼品福利"], en: ["KUKA Home", "Corporate gifts"], src: "images/works/gift/gujia/方案2效果q.webp" },
+    { key: "gift:7", zh: ["追觅科技", "礼品福利 · 科技"], en: ["Dreame", "Corporate gifts · Technology"], src: "images/works/gift/zhuimi/8888.webp" },
+    { key: "gift:1", zh: ["安吉尔", "礼品福利"], en: ["Angel", "Corporate gifts"], src: "images/works/gift/anjier/1.1新.webp" },
   ];
-
-  const n = CARDS.length;
-  let active = 0;
-  let wheelLocked = false;
-
-  /* ── DOM build ─────────────────────────────────────────────────────── */
-  const strip = section.querySelector("#wc-strip");
+  const getLang = () => document.documentElement.lang.startsWith("en") ? "en" : "zh";
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const titleEl = section.querySelector("#wc-title");
   const subEl = section.querySelector("#wc-sub");
   const indexEl = section.querySelector("#wc-index");
   const heroImg = section.querySelector("#wc-hero-img");
+  const dotTrack = section.querySelector("#wc-dots");
+  const prev = section.querySelector(".wc-prev");
+  const next = section.querySelector(".wc-next");
+  let active = 0;
+  let heroTimer = 0;
+  let wheelAcc = 0;
+  let wheelTimer = 0;
+  let touchStart = null;
+  let suppressPointerClickUntil = 0;
 
-  CARDS.forEach((card, i) => {
+  const overlayOpen = () => document.body.matches(".work-case-open, .work-gallery-open")
+    || Boolean(document.querySelector("#wechat-qr-modal.is-open"));
+  const cancelPendingInput = () => {
+    window.clearTimeout(wheelTimer);
+    wheelTimer = 0;
+    wheelAcc = 0;
+    touchStart = null;
+  };
+
+  const cardEls = cards.map((card, i) => {
     const wrapper = document.createElement("div");
     wrapper.className = "wc-perspective";
-    wrapper.innerHTML = `
-      <div class="wc-card" data-i="${i}">
-        <img class="wc-img" src="${card.src}" alt="${card.title}" loading="lazy" draggable="false">
-        <div class="wc-card-overlay">
-          <div class="wc-card-name">${card.title}</div>
-          <div class="wc-card-tag">${card.sub}</div>
-          <div class="wc-card-cta">→ 查看案例</div>
-        </div>
-      </div>`;
+    wrapper.innerHTML = `<button class="wc-card" type="button" data-i="${i}">
+      <img class="wc-img" src="${card.src}" alt="" loading="lazy" decoding="async" draggable="false">
+      <span class="wc-card-overlay"><span class="wc-card-name"></span>
+      <span class="wc-card-tag"></span><span class="wc-card-cta"></span></span>
+    </button>`;
     strip.appendChild(wrapper);
+    return wrapper.querySelector(".wc-card");
+  });
+  const dots = cards.map((_, i) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "wc-dot";
+    dot.addEventListener("click", () => { cancelPendingInput(); update(i); });
+    dotTrack?.appendChild(dot);
+    return dot;
   });
 
-  const cardEls = Array.from(strip.querySelectorAll(".wc-card"));
-  const CARD_W = () => cardEls[0]?.offsetWidth || 280;
-  const GAP = 24;
-
-  // x so that the active card is centered in the stage
-  const centeredX = (idx) => {
-    const stageW = section.querySelector(".wc-stage")?.offsetWidth || window.innerWidth;
-    const cw = CARD_W();
-    return stageW / 2 - idx * (cw + GAP) - cw / 2;
+  const updateCopy = () => {
+    const lang = getLang();
+    const [title, sub] = cards[active][lang];
+    section.setAttribute("aria-label", lang === "en" ? "Selected packaging projects" : "精选包装项目");
+    if (titleEl) titleEl.textContent = title;
+    if (subEl) subEl.textContent = sub;
+    if (indexEl) indexEl.textContent = `${String(active + 1).padStart(2, "0")} / ${String(cards.length).padStart(2, "0")}`;
+    cards.forEach((card, i) => {
+      const [name, tag] = card[lang];
+      const el = cardEls[i];
+      el.querySelector(".wc-card-name").textContent = name;
+      el.querySelector(".wc-card-tag").textContent = tag;
+      el.querySelector(".wc-card-cta").textContent = lang === "en" ? "→ View case study" : "→ 查看案例";
+      el.setAttribute("aria-label", lang === "en" ? `View case study: ${name}` : `查看案例：${name}`);
+      el.tabIndex = i === active ? 0 : -1;
+      dots[i].setAttribute("aria-label", lang === "en" ? `Show project ${i + 1}: ${name}` : `显示项目 ${i + 1}：${name}`);
+      dots[i].setAttribute("aria-current", i === active ? "true" : "false");
+      dots[i].classList.toggle("is-active", i === active);
+    });
+    prev?.setAttribute("aria-label", lang === "en" ? "Previous project" : "上一个项目");
+    next?.setAttribute("aria-label", lang === "en" ? "Next project" : "下一个项目");
+    prev?.setAttribute("aria-disabled", String(active === 0));
+    next?.setAttribute("aria-disabled", String(active === cards.length - 1));
+    const hint = section.querySelector(".wc-hint");
+    if (hint) hint.textContent = lang === "en" ? "SWIPE / ARROWS / SELECT" : "滑动 / 方向键 / 选择案例";
+    if (heroImg) heroImg.alt = title;
   };
 
-  /* ── Animate ───────────────────────────────────────────────────────── */
   const update = (idx, instant = false) => {
-    active = idx;
-    const dur = instant ? 0 : 0.8;
-    const ease = instant ? "none" : "elastic.out(1, 0.2)";
-    const slideEase = instant ? "none" : "power2.out";
-
-    // Translate strip so active card is centered in stage
-    gsap.to(strip, { x: centeredX(active), duration: dur, ease: slideEase });
-
-    // Rotate + scale each card
+    if (!Number.isFinite(idx)) return;
+    active = Math.max(0, Math.min(cards.length - 1, Math.trunc(idx)));
+    instant = instant || reducedMotion.matches;
+    const duration = instant ? 0 : 0.8;
+    const cardWidth = cardEls[0].offsetWidth || 280;
+    const gap = Number.parseFloat(getComputedStyle(strip).columnGap) || 0;
+    const x = stage.clientWidth / 2 - active * (cardWidth + gap) - cardWidth / 2;
+    window.gsap.to(strip, { x, duration, ease: "power2.out", overwrite: true });
     cardEls.forEach((el, i) => {
-      const offset = active - i;
-      gsap.to(el, {
-        rotateY: offset * 55,
-        scale: i === active ? 1 : 0.85,
-        duration: dur,
-        ease,
-        overwrite: true,
+      window.gsap.to(el, {
+        rotateY: (active - i) * 55, scale: i === active ? 1 : 0.85,
+        duration, ease: instant ? "none" : "elastic.out(1, 0.2)", overwrite: true,
       });
-      // Blur non-active title inside card
-      const cta = el.querySelector(".wc-card-cta");
-      if (cta) gsap.to(cta, { opacity: i === active ? 1 : 0, duration: 0.3 });
+      window.gsap.to(el.querySelector(".wc-card-cta"), { opacity: i === active ? 1 : 0, duration: instant ? 0 : 0.3, overwrite: true });
     });
-
-    // Update copy
-    if (titleEl) titleEl.textContent = CARDS[active].title;
-    if (subEl) subEl.textContent = CARDS[active].sub;
-    if (indexEl) indexEl.textContent =
-      String(active + 1).padStart(2, "0") + " / " + String(n).padStart(2, "0");
-
-    // Update large hero image with crossfade
-    if (heroImg) {
-      const newSrc = CARDS[active].src;
-      if (heroImg.getAttribute("src") !== newSrc) {
-        heroImg.classList.add("is-changing");
-        setTimeout(() => {
-          heroImg.src = newSrc;
-          heroImg.alt = CARDS[active].title;
-          heroImg.classList.remove("is-changing");
-        }, instant ? 0 : 260);
-      }
+    updateCopy();
+    window.clearTimeout(heroTimer);
+    if (!heroImg) return;
+    const card = cards[active];
+    if (heroImg.getAttribute("src") === card.src) {
+      heroImg.classList.remove("is-changing");
+      return;
     }
-
-    // Dots
-    section.querySelectorAll(".wc-dot").forEach((d, i) => {
-      d.classList.toggle("is-active", i === active);
-    });
+    const setHeroImage = () => {
+      heroImg.src = card.src;
+      heroImg.alt = card[getLang()][0];
+      heroImg.classList.remove("is-changing");
+    };
+    if (instant) setHeroImage();
+    else {
+      heroImg.classList.add("is-changing");
+      heroTimer = window.setTimeout(setHeroImage, 260);
+    }
   };
 
-  /* ── Dots ──────────────────────────────────────────────────────────── */
-  const dotTrack = section.querySelector("#wc-dots");
-  if (dotTrack) {
-    CARDS.forEach((_, i) => {
-      const d = document.createElement("button");
-      d.className = "wc-dot";
-      d.setAttribute("aria-label", `Go to slide ${i + 1}`);
-      d.addEventListener("click", () => update(i));
-      dotTrack.appendChild(d);
-    });
-  }
+  prev?.addEventListener("click", () => { cancelPendingInput(); update(active - 1); });
+  next?.addEventListener("click", () => { cancelPendingInput(); update(active + 1); });
+  cardEls.forEach((el, i) => el.addEventListener("click", (event) => {
+    if (event.detail > 0 && performance.now() < suppressPointerClickUntil) {
+      event.preventDefault();
+      return;
+    }
+    if (overlayOpen()) return;
+    cancelPendingInput();
+    if (i !== active) { update(i); return; }
+    window.LucianWorkCase?.open?.(cards[i].key, { trigger: el });
+  }));
 
-  /* ── Arrows ────────────────────────────────────────────────────────── */
-  section.querySelector(".wc-prev")?.addEventListener("click", () => {
-    if (active > 0) update(active - 1);
-  });
-  section.querySelector(".wc-next")?.addEventListener("click", () => {
-    if (active < n - 1) update(active + 1);
-  });
-
-  /* ── Card click ─────────────────────────────────────────────────────── */
-  cardEls.forEach((el, i) => {
-    el.addEventListener("click", () => {
-      if (i !== active) { update(i); return; }
-      // Open case study
-      const caseKey = CARDS[i].key;
-      const [cat, idx] = caseKey.split(":");
-      const row = document.querySelector(
-        `.works-row[data-category="${cat}"][data-project-index="${idx}"]`
-      );
-      if (row) row.click();
-    });
-  });
-
-  /* ── Scroll wheel ──────────────────────────────────────────────────── */
-  let wheelAcc = 0, wheelTimer = 0;
-  const onWheel = (e) => {
-    if (wheelLocked) return;
-    const rect = section.getBoundingClientRect();
-    const inView = rect.top < window.innerHeight * 0.7 && rect.bottom > window.innerHeight * 0.3;
-    if (!inView) return;
-
-    const goingDown = e.deltaY > 0;
-    const goingUp   = e.deltaY < 0;
-
-    // At boundaries: release and let page scroll naturally
-    if (goingDown && active >= n - 1) return;
-    if (goingUp   && active <= 0)     return;
-
-    e.preventDefault();
-    wheelAcc += e.deltaY;
-    clearTimeout(wheelTimer);
-    wheelTimer = setTimeout(() => {
-      if (wheelAcc > 40 && active < n - 1) {
-        update(active + 1);
-      } else if (wheelAcc < -40 && active > 0) {
-        update(active - 1);
-      }
-      wheelAcc = 0;
+  stage.addEventListener("wheel", (event) => {
+    if (overlayOpen() || event.defaultPrevented || event.ctrlKey) { cancelPendingInput(); return; }
+    if ((event.deltaY > 0 && active === cards.length - 1) || (event.deltaY < 0 && active === 0)) {
+      cancelPendingInput();
+      return;
+    }
+    if (!event.deltaY) return;
+    event.preventDefault();
+    wheelAcc += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1);
+    window.clearTimeout(wheelTimer);
+    wheelTimer = window.setTimeout(() => {
+      const delta = wheelAcc;
+      cancelPendingInput();
+      if (!overlayOpen() && Math.abs(delta) > 40) update(active + Math.sign(delta));
     }, 60);
-  };
-  window.addEventListener("wheel", onWheel, { passive: false });
-
-  /* ── Touch swipe ───────────────────────────────────────────────────── */
-  let touchStartX = 0;
-  section.addEventListener("touchstart", (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
-  section.addEventListener("touchend", (e) => {
-    const dx = touchStartX - e.changedTouches[0].clientX;
-    if (dx > 60 && active < n - 1) update(active + 1);
-    if (dx < -60 && active > 0) update(active - 1);
+  }, { passive: false });
+  stage.addEventListener("pointerleave", (event) => {
+    if (event.pointerType !== "touch") cancelPendingInput();
+  });
+  stage.addEventListener("touchstart", (event) => {
+    cancelPendingInput();
+    if (!overlayOpen() && event.touches.length === 1) touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
   }, { passive: true });
-
-  /* ── Keyboard ──────────────────────────────────────────────────────── */
-  window.addEventListener("keydown", (e) => {
-    const rect = section.getBoundingClientRect();
-    if (rect.top > window.innerHeight || rect.bottom < 0) return;
-    if (e.key === "ArrowRight" && active < n - 1) update(active + 1);
-    if (e.key === "ArrowLeft" && active > 0) update(active - 1);
+  stage.addEventListener("touchend", (event) => {
+    const start = touchStart;
+    cancelPendingInput();
+    if (!start || overlayOpen()) return;
+    const dx = start.x - event.changedTouches[0].clientX;
+    const dy = start.y - event.changedTouches[0].clientY;
+    if (Math.hypot(dx, dy) > 14) suppressPointerClickUntil = performance.now() + 400;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) update(active + Math.sign(dx));
+  }, { passive: true });
+  stage.addEventListener("touchcancel", cancelPendingInput, { passive: true });
+  section.addEventListener("keydown", (event) => {
+    if (overlayOpen() || event.defaultPrevented || !["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    cancelPendingInput();
+    const focusCard = cardEls.includes(document.activeElement);
+    update(event.key === "Home" ? 0 : event.key === "End" ? cards.length - 1 : active + (event.key === "ArrowRight" ? 1 : -1));
+    if (focusCard) cardEls[active].focus({ preventScroll: true });
   });
 
-  /* ── Resize ────────────────────────────────────────────────────────── */
+  window.addEventListener("lucian:work-overlay-change", cancelPendingInput);
+  window.addEventListener("lucian:programmatic-section-jump", cancelPendingInput);
+  window.addEventListener("lucian:return-to-entry", cancelPendingInput);
   window.addEventListener("resize", () => update(active, true));
-
-  /* ── Init ──────────────────────────────────────────────────────────── */
+  reducedMotion.addEventListener("change", () => update(active, true));
+  document.addEventListener("visibilitychange", cancelPendingInput);
+  window.LucianWorkCarousel = { goTo: update, refreshLanguage: updateCopy, cancelPendingInput };
   update(0, true);
-  window.LucianWorkCarousel = { goTo: update };
 })();

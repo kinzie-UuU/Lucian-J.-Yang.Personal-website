@@ -55,6 +55,7 @@
 /* stage */
 .wc-stage {
   width: 100%;
+  touch-action: pan-y pinch-zoom;
   overflow: visible;
   display: flex;
   align-items: center;
@@ -80,6 +81,12 @@
 
 /* card */
 .wc-card {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
   width: clamp(220px, 22vw, 300px);
   aspect-ratio: 3 / 4;
   border-radius: 6px;
@@ -109,6 +116,7 @@
 }
 
 .wc-card-name {
+  display: block;
   font-family: var(--font-serif);
   font-size: clamp(1.1rem, 1.8vw, 1.5rem);
   font-weight: 400;
@@ -117,6 +125,7 @@
 }
 
 .wc-card-tag {
+  display: block;
   font-family: var(--font-en-sans);
   font-size: 0.68rem;
   letter-spacing: 0.1em;
@@ -126,6 +135,7 @@
 }
 
 .wc-card-cta {
+  display: block;
   font-family: var(--font-en-sans);
   font-size: 0.68rem;
   letter-spacing: 0.14em;
@@ -177,8 +187,8 @@
 
 .wc-prev,
 .wc-next {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border: 1px solid rgba(238, 233, 223, 0.2);
   border-radius: 50%;
   background: transparent;
@@ -199,22 +209,34 @@
 
 .wc-dots {
   display: flex;
-  gap: 8px;
+  gap: 2px;
   align-items: center;
 }
 
 .wc-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(238, 233, 223, 0.2);
+  position: relative;
+  width: 24px;
+  height: 32px;
+  background: transparent;
   border: none;
   cursor: pointer;
   padding: 0;
+}
+
+.wc-dot::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(238, 233, 223, 0.2);
   transition: background 0.3s, width 0.3s;
 }
 
-.wc-dot.is-active {
+.wc-dot.is-active::before {
   background: rgba(247, 244, 238, 0.8);
   width: 22px;
   border-radius: 3px;
@@ -240,5 +262,20 @@
   }
   .wc-strip {
     gap: 16px;
+  }
+}
+
+.wc-card:focus-visible,
+.wc-controls button:focus-visible {
+  outline: 2px solid #b89a5e;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-hero-img,
+  .wc-dot::before,
+  .wc-prev,
+  .wc-next {
+    transition: none;
   }
 }

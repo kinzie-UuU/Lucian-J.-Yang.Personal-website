@@ -1,7 +1,8 @@
 /* ============================================================================
    Work case data — 深度案例内容
    按 "category:projectIndex" 作键，对应 index.html 里 works-row 的
-   data-category + data-project-index。内容均由 Lucian 本人确认，勿编造。
+   data-category + data-project-index。未知指标和编辑备注不在前台展示；
+   新增项目事实需由 Lucian 确认，勿编造。
    新增案例：复制一个块、填四要素 (背景/约束/判断/结果) 即可。
    ============================================================================ */
 window.workCaseData = {
@@ -77,18 +78,15 @@ window.workCaseData = {
     },
     series: [],
     context:
-      "安吉尔净水品牌礼品包装定制项目，面向企业礼赠渠道。[?]（请补充：节令/时间/出货量/是否有后续合作）",
+      "安吉尔净水品牌礼品包装定制项目，面向企业礼赠渠道。",
     stats: [
-      { n: "[?]", plus: false, l: "出货量<br>（请确认）" },
-      { n: "[?]", plus: false, l: "项目周期<br>（请确认）" },
       { n: "1", plus: false, l: "套方案<br>定稿落地" },
     ],
   },
 
   // 超级粽棒 —— oem 列表第 4 项 (projectIndex 3)
-  // ⚠️ [?] 标记处请 Lucian 校对
   "oem:3": {
-    eyebrowLeft: "SELECTED WORK — 02",
+    eyebrowLeft: "SELECTED WORK — 03",
     eyebrowRight: "PACKAGING / OEM",
     coverIdx: "端午 · OEM礼盒",
     coverTitle: "超级粽棒",
@@ -124,7 +122,6 @@ window.workCaseData = {
     context:
       "端午节令 OEM 包装项目。客户需要一款在企业福利渠道有辨识度、能和传统礼盒拉开距离的产品。预算有限制，需要在有限结构内做出最大视觉冲击。",
     stats: [
-      { n: "[?]", plus: false, l: "实际出货量<br>（请确认）" },
       { n: "1", plus: false, l: "套 IP 形象<br>覆盖全系列" },
       { n: "2", plus: false, l: "主要格式<br>礼盒 + 手提袋" },
     ],
@@ -132,7 +129,7 @@ window.workCaseData = {
 
   // 24 年端午 —— oem 列表第 2 项 (projectIndex 1)
   "oem:1": {
-    eyebrowLeft: "SELECTED WORK — 04",
+    eyebrowLeft: "SELECTED WORK — 02",
     eyebrowRight: "PACKAGING / OEM",
     coverIdx: "端午 · OEM礼盒",
     coverTitle: "24 年端午",
@@ -166,11 +163,9 @@ window.workCaseData = {
       },
     ],
     context:
-      "2024 年端午节 OEM 包装项目，覆盖 [?] 个价格带，从电商自营到线下礼品渠道同步铺货。全系列 7 款 SKU 由我独立设计并跟进打样交付。",
+      "2024 年端午节 OEM 包装项目，从电商自营到线下礼品渠道同步铺货。全系列 7 款 SKU 由我独立设计并跟进打样交付。",
     stats: [
       { n: "7", plus: false, l: "款 SKU<br>全系列" },
-      { n: "[?]", plus: false, l: "总出货量<br>（请确认）" },
-      { n: "[?]", plus: false, l: "最高单款<br>（请确认）" },
     ],
   },
 
@@ -210,18 +205,15 @@ window.workCaseData = {
       },
     ],
     context:
-      "追觅科技企业福利渠道礼品包装定制项目。[?]（请补充：节令/时间/是否有具体产品内容物）",
+      "追觅科技企业福利渠道礼品包装定制项目。",
     stats: [
-      { n: "[?]", plus: false, l: "出货量<br>（请确认）" },
       { n: "3", plus: false, l: "件套<br>手提袋 + 礼盒 + 配件" },
-      { n: "[?]", plus: false, l: "项目周期<br>（请确认）" },
     ],
   },
 
   // 顾家家居 —— gift 列表第 4 项 (projectIndex 3)
-  // ⚠️ [?] 标记处请 Lucian 校对
   "gift:3": {
-    eyebrowLeft: "SELECTED WORK — 03",
+    eyebrowLeft: "SELECTED WORK — 04",
     eyebrowRight: "PACKAGING / GIFT",
     coverIdx: "企业福利 · 节令礼盒",
     coverTitle: "顾家",
@@ -255,11 +247,217 @@ window.workCaseData = {
       },
     ],
     context:
-      "顾家家居企业礼品包装定制项目，面向节令福利发放渠道。[?]（请补充：项目背景/时间/是否量产）",
+      "顾家家居企业礼品包装定制项目，面向节令福利发放渠道。",
     stats: [
-      { n: "[?]", plus: false, l: "出货量<br>（请确认）" },
-      { n: "[?]", plus: false, l: "项目周期<br>（请确认）" },
       { n: "3", plus: false, l: "个方案<br>最终选定方案2" },
     ],
   },
 };
+
+// English copy shares the Chinese entries' image paths, layouts, and known metrics.
+// Each generated `en` entry is a complete case object for the existing renderer.
+(function () {
+  var english = {
+    "oem:2": {
+      coverIdx: "MID-AUTUMN · SEASONAL GIFTS",
+      coverTitle: "Mid-Autumn",
+      coverYear: "2024 — In-house brand",
+      coverMeta: "One client · One project<br>5 packaging systems · All produced",
+      hero: {
+        title: "Round Edition",
+        sub: "ROUND EDITION · LEAD DESIGN · DEEP BLUE / GOLD-FOILED MOON PHASES",
+      },
+      statement: {
+        quote: 'Within one project,<br>every design should <em>stand on its own</em>,<br>not just change the color of a template.',
+        support:
+          "In the employee gifting channel, lookalike designs struggle to sell. I used color as the first point of distinction so all five designs could hold their own side by side. A range of styles, from Chinese elegance and Western modernity to traditional motifs and bold color contrasts, then addressed different tastes and price points.",
+      },
+      series: [
+        {
+          name: "Floral Shadows",
+          caption: "Sky blue · Fine-line florals",
+          note: "The series begins with a shared visual framework, then gives each design its own character. Floral Shadows takes a quieter direction, using open space and delicate linework for gifting occasions with a younger, female-oriented audience.",
+        },
+        {
+          name: "Warm Orange",
+          caption: "Warm orange · A festive palette",
+          note: "Warm Orange carries the most festive mood. Its saturated, lively palette suits broad employee gifting: immediately recognizable as both Mid-Autumn and a celebration.",
+        },
+        {
+          items: [
+            { name: "Mint Gathering", caption: "Mint green · Quiet elegance" },
+            { name: "Soft Green Gifts", caption: "Soft green · Everyday gifting" },
+          ],
+        },
+      ],
+      context:
+        "A Mid-Autumn project for the company's own brand. The season delivered eight gift-box designs across different price points, five of which I led. For employee gifting, the challenge was to make every design feel fresh while balancing a presentable gift with its price.",
+      stats: [
+        { l: "Traditional osmanthus design (yellow)<br>Highest shipment volume" },
+        { l: "Bamboo Moon<br>The client's favorite" },
+        { l: "Gift-box designs I led<br>Across the full season" },
+      ],
+    },
+    "gift:1": {
+      coverIdx: "CORPORATE GIFTS · WATER PURIFICATION",
+      coverTitle: "Angel",
+      coverYear: "Angel Water — Gift packaging",
+      coverMeta: "An established water purification brand<br>Custom channel gifts",
+      hero: {
+        title: "Angel Gift Packaging",
+        sub: "GIFT PACKAGING · WATER PURIFICATION BRAND · CORPORATE GIFTING",
+      },
+      statement: {
+        quote: 'For a water purification brand,<br>gift packaging should feel like water:<br><em>restrained, clear, and free of excess</em>.',
+        support:
+          "Angel is an established water purification brand in China. This packaging serves corporate gifting, often for holidays or client relationships. The central design decision was to make cleanliness the theme, directly reflecting the brand's core value while retaining a sense of occasion and quality before the gift is opened. Color, finishes, and structure were simplified, concentrating the budget on the details that shape the first impression.",
+      },
+      series: [],
+      context: "Custom gift packaging for Angel, designed for corporate gifting channels.",
+      stats: [{ l: "Packaging concept<br>Finalized and delivered" }],
+    },
+    "oem:3": {
+      coverIdx: "DRAGON BOAT FESTIVAL · OEM GIFTS",
+      coverTitle: "Super Zongbang",
+      coverYear: "OEM — Seasonal packaging",
+      coverMeta: "Character-led identity<br>Applied across product formats",
+      hero: {
+        title: "Super Zongbang",
+        sub: "DRAGON BOAT FESTIVAL · IP CHARACTER PACKAGING",
+      },
+      statement: {
+        quote: 'In a sea of similar seasonal gift boxes,<br><em>style creates distinction</em>.<br>Be recognized before being chosen.',
+        support:
+          "Dragon Boat Festival gift boxes often follow the same formula: green palettes, bamboo leaves, and traditional motifs. Super Zongbang takes the opposite approach. A character leads the design, with contrasting colors and bold typography setting it apart from conventional packaging. Designed for employee gifting and online gift sales, it needs to be instantly recognizable on both shelves and screens.",
+      },
+      series: [
+        {
+          name: "Key Visual · The Character",
+          caption: "Deep green · Contrasting carry bag",
+          note: "A zongzi-inspired character in sunglasses and sporty colors breaks away from the formal tone of traditional seasonal gift boxes, speaking directly to employees aged 18–35.",
+        },
+        {
+          name: "Extending the Series",
+          caption: "Multiple formats · Gift box and bag",
+          note: "The character appears on both gift-box fronts and shopping bags. A shared color system keeps the series coherent and recognizable at different sizes.",
+        },
+      ],
+      context:
+        "An OEM packaging project for the Dragon Boat Festival. The client needed a distinctive product for employee gifting that could stand apart from traditional gift boxes. With a limited budget and structural options, the aim was to make the strongest possible visual impact.",
+      stats: [
+        { l: "Character identity<br>Across the full series" },
+        { l: "Main formats<br>Gift box and carry bag" },
+      ],
+    },
+    "oem:1": {
+      coverIdx: "DRAGON BOAT FESTIVAL · OEM GIFTS",
+      coverTitle: "Dragon Boat 2024",
+      coverYear: "2024 — OEM private-label packaging",
+      coverMeta: "A multi-SKU series<br>End-to-end OEM design",
+      hero: {
+        title: "Dragon Boat 2024",
+        sub: "OEM PACKAGING · DRAGON BOAT FESTIVAL · GIFT-BOX SERIES",
+      },
+      statement: {
+        quote: 'A series does not need every design to <em>look alike</em>.<br>Each should <em>stand on its own</em><br>and still belong together.',
+        support:
+          "Seven SKUs share a visual foundation: consistent structure, information hierarchy, and a core color range. Each takes its own direction in illustration, color balance, materials, and finishes, giving buyers options for different budgets while keeping the series coherent on the shelf.",
+      },
+      series: [
+        {
+          name: "Series Key Visual",
+          caption: "Consistent structure · Distinctive palettes",
+          note: "From final artwork to sampling, print color reproduction required the most discussion. In OEM projects, specifying production finishes at the proposal stage is particularly important; otherwise, printed colors can differ considerably from the screen.",
+        },
+        {
+          items: [
+            { name: "Premium Edition", caption: "Wrapped rigid box · Gold-foil lines" },
+            { name: "Mid-range Edition", caption: "Lid-and-base box · Standard finishes" },
+          ],
+        },
+      ],
+      context:
+        "OEM packaging for the 2024 Dragon Boat Festival, distributed through both direct e-commerce and offline gift channels. I independently designed all seven SKUs and followed the project through sampling and delivery.",
+      stats: [{ l: "SKUs<br>Across the full series" }],
+    },
+    "gift:7": {
+      coverIdx: "EMPLOYEE GIFTS · TECHNOLOGY",
+      coverTitle: "Dreame",
+      coverYear: "Dreame Technology — Corporate gifts",
+      coverMeta: "A leading technology brand<br>Employee gift packaging",
+      hero: {
+        title: "Dreame Gift Packaging",
+        sub: "GIFT PACKAGING · TECHNOLOGY BRAND · EMPLOYEE GIFTING",
+      },
+      statement: {
+        quote: 'Gift packaging for a technology brand<br>should be neither too austere nor too sweet:<br><em>professional, with a sense of warmth</em>.',
+        support:
+          "Dreame is a leading smart cleaning appliance brand in China. Its corporate gift packaging needs to balance technology with the experience of receiving a gift. Too industrial, and it feels like being issued a piece of equipment; too decorative, and the brand loses its character. A restrained palette and clean layouts form the foundation, accented with the brand color to express quality in everyday life.",
+      },
+      series: [
+        {
+          name: "Gift Carry Bag",
+          caption: "Brand colors · Lightweight design",
+          note: "The carry bag creates the first visual impression of the gift set and gives the brand visibility as it moves through an office. A clean layout and clear identity support the product without competing with it.",
+        },
+        {
+          name: "Extending the Series",
+          caption: "Formats in multiple sizes",
+          note: "The same visual language extends to different packaging sizes, maintaining a consistent series.",
+        },
+      ],
+      context: "Custom gift packaging for Dreame Technology's employee gifting channel.",
+      stats: [{ l: "Pieces in the set<br>Carry bag, gift box, and accessory" }],
+    },
+    "gift:3": {
+      coverIdx: "EMPLOYEE GIFTS · SEASONAL PACKAGING",
+      coverTitle: "KUKA Home",
+      coverYear: "KUKA Home — Corporate gifts",
+      coverMeta: "An established brand's gifting channel<br>Custom gift packaging",
+      hero: {
+        title: "KUKA Home Gift Box",
+        sub: "GIFT PACKAGING · EMPLOYEE GIFTS · HOME FURNISHING BRAND",
+      },
+      statement: {
+        quote: 'Gift packaging for an established brand<br>must first <em>live up to the brand</em>,<br>then look good.',
+        support:
+          "KUKA Home is a leading sofa and home furnishing brand in China. Its gift packaging needs to communicate the brand's quality while staying within a reasonable corporate gifting budget. The core design decision was to use material character and open space instead of complex patterns, making the packaging feel restrained and refined rather than simply enlarging the logo.",
+      },
+      series: [
+        {
+          name: "Main Gift-box Concept",
+          caption: "Restrained colors · Quality first",
+          note: "A light palette and an impressed logo convey quality rather than festivity, reflecting KUKA Home's positioning in consumers' minds.",
+        },
+        {
+          items: [
+            { name: "Design Details", caption: "Materials · Impressed finish · Opening structure" },
+            { name: "The Complete Presentation", caption: "Corporate gifting" },
+          ],
+        },
+      ],
+      context: "Custom corporate gift packaging for KUKA Home's seasonal employee gifting channel.",
+      stats: [{ l: "Concepts developed<br>Concept 2 selected" }],
+    },
+  };
+
+  Object.keys(english).forEach(function (key) {
+    var source = window.workCaseData[key];
+    var copy = english[key];
+    source.en = Object.assign({}, source, copy, {
+      hero: Object.assign({}, source.hero, copy.hero),
+      series: source.series.map(function (section, index) {
+        var translated = Object.assign({}, section, copy.series[index]);
+        if (section.items) {
+          translated.items = section.items.map(function (item, itemIndex) {
+            return Object.assign({}, item, copy.series[index].items[itemIndex]);
+          });
+        }
+        return translated;
+      }),
+      stats: source.stats.map(function (stat, index) {
+        return Object.assign({}, stat, copy.stats[index]);
+      }),
+    });
+  });
+})();

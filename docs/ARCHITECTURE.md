@@ -1,125 +1,39 @@
 # Architecture
 
-## System Shape
+This is a single-page static portfolio. `index.html` is the only entry. There is no application framework or runtime package installation. `tools/build.js` uses Node built-ins to concatenate the ordered source files into committed `dist/` files.
 
-This project is a single-page static portfolio. `index.html` is the only page entry and directly loads local CSS, JavaScript, fonts, images, video, audio, and 3D assets. There is no framework, package manager, bundler, transpiler, or install step.
+## Runtime entry
 
-The architecture is intentionally simple at the platform level and more complex at the interaction level:
+1. `dist/bundle.css`, then `styles/work-carousel.css`.
+2. `dist/vendor.js`: local GSAP and MorphSVGPlugin.
+3. `dist/bundle.js`: site data, runtime bridges, bootstrap, language, sections, overlays, navigation, and Entry lifecycle in the exact `appFiles` order in `tools/build.js`.
+4. `scripts/work-carousel.js`: DOM carousel, loaded after GSAP and the app bridges.
 
-- HTML provides stable section structure, ids, data attributes, overlays, and controls.
-- CSS modules own global tokens, section layout, responsive corrections, and animation surfaces.
-- Plain browser JavaScript modules attach behavior through ordered `<script>` tags and `window.*` bridges.
-- `site-data.js` is the source of truth for bilingual copy, works taxonomy, gallery images, gallery projects, and gallery chrome.
-- Local assets under `images/`, `models/`, `videos/`, `audio/`, and `fonts/` are loaded directly by browser paths.
+Plain scripts communicate through `window.*` APIs. `site-data.js` precedes language and Gallery consumers; `work-case-data.js` precedes `work-case.js`. Do not reorder these dependencies without runtime QA. The current entry does not load Three.js, `hero-glb-model.js`, or `work-infinite-gallery.js`; their source/model assets remain available for historical reference.
 
-## Runtime Layers
+## Page systems
 
-1. Vendor base
-   - `three.min.js` loads in the head before any Three.js-dependent module.
-   - GSAP and MorphSVG load near the end, immediately before `scroll-curtain-transitions.js`.
+- Entry: year marquee, progress indicator, automatic or gesture entry. Reload plays Entry again. The bottom avatar returns to Hero, not the loading screen.
+- Hero: CRT-style featured packaging image, wordmark, Hero/About curtain handoff.
+- About: portrait fallback and lazily loaded scroll-scrub video.
+- Services: statement plus six accordion panels, followed by natural scrolling.
+- Works: six featured projects in the DOM/GSAP carousel and list; selected project clicks open the case overlay. Brand and AI entries open the Gallery overlay.
+- Gallery: browse images/projects, detail, back, close, language refresh. Its scroll/focus state is separate from the packaging case overlay.
+- Contact: email-draft handoff, visible/copyable address, Gmail alternative, social links, QR modal, toast. Creating a draft is not evidence of sending mail.
+- Clients/navigation: client marquee, top controls, language controls, clock, and bottom dock.
 
-2. Data and bootstrap
-   - `site-data.js` exposes content globals.
-   - `runtime-bridge.js` creates `window.LucianRuntime`.
-   - `app-bootstrap.js` initializes core runtime state, language, and Hero sequence state.
-   - `script.js` calls `window.initLucianApp?.()` and stores the return value on `window.LucianApp`.
+Source ownership remains under `styles/` and `scripts/`; `dist/` is generated. The historical module/numbered notes may describe removed visual systems; use this file, `AGENTS.md`, the build lists, and the current QA checklist for active contracts.
 
-3. Section and visual systems
-   - Entry, Hero, About, Services, Works, Gallery, Clients, Contact, Navigation, and shared motion scripts load after the core runtime in dependency order.
-   - Later modules may call earlier `window.*` APIs, but should guard optional APIs with `?.`.
+## Build and cache contract
 
-4. Transition systems
-   - Entry-to-Hero and Hero-to-About are owned by `entry-hero-experience.js`.
-   - About flows directly into Services as adjacent page sections.
-   - Services flows directly into Works through normal page scrolling.
-   - Works-to-Contact is owned by `scroll-curtain-transitions.js` with GSAP/MorphSVG.
+`node tools/build.js` fails on missing inputs, emits bundles with consistent LF newlines, writes `dist/manifest.json`, and updates the content-hash query for every local CSS/JS reference in `index.html`, including the standalone carousel files. It does not install dependencies or upload anything.
 
-## Page Sections
+`node tools/build.js --check` performs the same computation in memory and verifies source → bundles → manifest → HTML versions without writing. Do not edit generated bundles by hand. `node tools/check-project.js` includes this gate and validates local references plus deployment exclusions.
 
-The DOM is organized as a single scroll story:
+Versioned bundles can be cached for one year. Media/font/model URLs are not content-addressed, so `vercel.json` requires revalidation and permits unchanged content to return 304. Existing client responses previously cached as immutable cannot be recalled; use a new filename when replacing such an asset in a release that must reach existing visitors immediately.
 
-- `#entry-screen`: entry gate, 3D key, progress, auto-enter, scroll/touch enter.
-- `.hero-section` and `#hero-stage`: Hero CRT video broadcast, wordmark, Hero-to-About handoff.
-- `#about`: portrait video/image scrub and About text reveal.
-- `#services`: services statement block and interactive gradient accordion.
-- `#works`: featured work rows, hover preview, infinite gallery, and gallery entry.
-- Gallery overlay: category browsing, project detail, back/close controls.
-- Clients: selected-client marquee and title interaction.
-- `#contact`: Gmail compose form, social links, WeChat QR modal, toast.
-- Bottom navigation: collapsed avatar dock that expands to four primary anchors for About, Services, Works, and Contact, with active state and paper transition behavior. Works is also reached through natural scroll and Works rows.
+## Deployment verification
 
-## CSS Architecture
+The repository includes `vercel.json` and `.vercelignore`. Local checks must reject a referenced resource that exists locally but is excluded from deployment. The asset collector follows the actual HTML CSS/JS entry, literal runtime media paths, and same-site Open Graph/Twitter image URLs. Dynamic URL construction still needs browser QA.
 
-CSS is loaded in modules, but it is still global CSS. Selectors must preserve existing DOM contracts.
-
-- `styles/fonts.css`: local font declarations.
-- `styles.css`: tokens, reset, body states, base elements.
-- `styles/cursor.css`: precision cursor.
-- `styles/typography.css`: shared type and section styles.
-- `styles/home.css`: Entry and Hero base layout.
-- `styles/entry-hero-experience.css`: Entry reveal and Hero-to-About curtains.
-- `styles/about.css`: About and portrait.
-- `styles/services.css`: Services.
-- `styles/works.css`: Works and transition.
-- `styles/clients.css`: Clients.
-- `styles/work-gallery.css`: Gallery.
-- `styles/contact.css`: Contact.
-- `styles/navigation.css`: top controls and bottom avatar dock navigation.
-- `styles/responsive.css`: cross-section responsive corrections.
-- `styles/shared-motion.css`: reveal helpers and scroll curtains.
-
-Do not use `text-shadow` in this project.
-
-## JavaScript Architecture
-
-JavaScript modules are plain scripts, not ES modules. They communicate through:
-
-- `window.init*` initializer functions.
-- `window.Lucian*` runtime objects.
-- DOM state classes on `body`, sections, and component roots.
-- CSS custom properties for progress/state.
-- Custom events such as `lucian:site-entered` and `lucian:programmatic-section-jump`.
-
-Because script tags are ordered, changing load order is a structural change. Re-audit dependent globals and run smoke QA before moving scripts.
-
-## Data Architecture
-
-`site-data.js` owns content data:
-
-- `i18n`: static bilingual copy and UI labels.
-- `worksData`: Works category labels, descriptions, and metadata.
-- `workGalleryImages`: image-level gallery data.
-- `workGalleryProjects`: project groupings and detail data.
-- `galleryText`: gallery chrome, category labels, and detail copy.
-
-Visible copy should start in `site-data.js` unless it must be hardcoded for first paint, decoration, or a nontranslated technical label.
-
-## Asset Architecture
-
-All runtime assets are local:
-
-- `images/`: favicons, portrait fallback, QR, works images, and related READMEs.
-- `models/`: entry key GLB assets.
-- `videos/`: portrait/about video.
-- `audio/`: site sound/music.
-- `fonts/`: local web fonts.
-
-When moving or renaming assets, check references in `index.html`, CSS `url(...)`, `site-data.js`, and model-relative texture paths.
-
-## QA Baseline
-
-After code changes:
-
-```bash
-node tools/check-project.js
-node --check script.js
-node --check site-data.js
-```
-
-Run `node --check` for every touched `scripts/*.js` file. Use a local server for browser QA:
-
-```bash
-python -m http.server 4180
-```
-
-Open `http://127.0.0.1:4180/index.html`.
+Before release, build and pass source/version, asset, syntax, and runtime checks. After an authorized deployment, `node tools/check-deployed-assets.js https://www.lucianyang.cn/` performs bounded HEAD requests against the expected local asset set. This proves availability, not content identity or UX; compare the released HTML/bundle versions and run focused live interaction checks separately.

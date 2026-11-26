@@ -54,6 +54,18 @@ var i18n = {
     "work_row_category_4_name": "AIGC工作流",
     "work_row_category_5_name": "AIGC视频",
     "works_infinite_hint": "SCROLL / ARROWS / TOUCH",
+    "featured_mid_autumn": "24 年中秋",
+    "featured_dragon_boat": "24 年端午",
+    "featured_zongbang": "超级粽棒",
+    "featured_kuka": "顾家家居",
+    "featured_dreame": "追觅科技",
+    "featured_angel": "安吉尔",
+    "featured_brand": "品牌与字体",
+    "featured_ai": "AI 工作流",
+    "featured_tag_seasonal": "节令礼盒",
+    "featured_tag_oem": "OEM包装",
+    "featured_tag_gift": "礼品福利",
+    "featured_tag_extended": "延展能力",
     "work_row_1_name": "23 年端午",
     "work_row_2_name": "24 年端午",
     "work_row_3_name": "24 年中秋",
@@ -105,9 +117,33 @@ var i18n = {
     "contact_form_company": "公司",
     "contact_form_contact": "邮箱/电话",
     "contact_form_message": "需求信息",
-    "contact_form_send": "发送邮件",
+    "contact_form_send": "打开邮件草稿",
+    "contact_copy_email": "复制邮箱",
+    "contact_open_gmail": "使用 Gmail",
+    "contact_draft_note": "将打开你的邮件应用，由你确认发送；也可以复制邮箱或使用 Gmail。",
     "contact_copied": "已复制",
-    "work_tab_aigc_video": "视频创作"
+    "work_tab_aigc_video": "视频创作",
+    "aria_services_overview": "服务体系说明",
+    "aria_clients_marquee": "合作客户",
+    "aria_wechat_qr": "微信二维码",
+    "client_sf": "顺丰",
+    "client_dreame": "追觅科技",
+    "client_sunway": "信维通信",
+    "client_kuka": "顾家家居",
+    "client_benlai": "本来生活",
+    "client_xiongxiaoxi": "熊小夕",
+    "client_gaoshangyoudian": "糕上有点",
+    "client_gongnengzhou": "功能粥",
+    "client_geely": "吉利",
+    "client_zte": "中兴",
+    "client_ansteel": "鞍钢",
+    "client_aiqing": "爱情地产",
+    "client_angel": "安吉尔",
+    "client_goodwe": "固德威",
+    "client_xinzhongtian": "心中甜",
+    "client_ciheju": "瓷和居",
+    "client_xitu": "熙图",
+    "client_85c": "85°C"
   },
   "en": {
     "nav_about": "About",
@@ -157,6 +193,18 @@ var i18n = {
     "work_row_category_4_name": "AIGC Workflow",
     "work_row_category_5_name": "AIGC Video",
     "works_infinite_hint": "SCROLL / ARROWS / TOUCH",
+    "featured_mid_autumn": "Mid-Autumn 2024",
+    "featured_dragon_boat": "Dragon Boat 2024",
+    "featured_zongbang": "Super Zongbang",
+    "featured_kuka": "KUKA Home",
+    "featured_dreame": "Dreame",
+    "featured_angel": "Angel",
+    "featured_brand": "Brand & Type",
+    "featured_ai": "AI Workflow",
+    "featured_tag_seasonal": "Seasonal gift boxes",
+    "featured_tag_oem": "OEM packaging",
+    "featured_tag_gift": "Corporate gifts",
+    "featured_tag_extended": "Extended skills",
     "work_row_1_name": "2023 Dragon Boat",
     "work_row_2_name": "2024 Dragon Boat",
     "work_row_3_name": "2024 Mid-Autumn",
@@ -208,9 +256,33 @@ var i18n = {
     "contact_form_company": "Company",
     "contact_form_contact": "Email / Phone",
     "contact_form_message": "Project Needs",
-    "contact_form_send": "Send Email",
+    "contact_form_send": "Open Email Draft",
+    "contact_copy_email": "Copy email",
+    "contact_open_gmail": "Use Gmail",
+    "contact_draft_note": "Opens your email app for you to review and send. You can also copy the address or use Gmail.",
     "contact_copied": "Copied",
-    "work_tab_aigc_video": "Short Video / Commercial Film"
+    "work_tab_aigc_video": "Short Video / Commercial Film",
+    "aria_services_overview": "Services overview",
+    "aria_clients_marquee": "Selected clients",
+    "aria_wechat_qr": "WeChat QR code",
+    "client_sf": "SF Express",
+    "client_dreame": "Dreame",
+    "client_sunway": "Sunway Communication",
+    "client_kuka": "KUKA Home",
+    "client_benlai": "Benlai",
+    "client_xiongxiaoxi": "Xiong Xiaoxi",
+    "client_gaoshangyoudian": "Gaoshang Youdian",
+    "client_gongnengzhou": "Gongnengzhou",
+    "client_geely": "Geely",
+    "client_zte": "ZTE",
+    "client_ansteel": "Ansteel",
+    "client_aiqing": "Aiqing Real Estate",
+    "client_angel": "Angel",
+    "client_goodwe": "GoodWe",
+    "client_xinzhongtian": "Xinzhongtian",
+    "client_ciheju": "Ciheju",
+    "client_xitu": "Xitu",
+    "client_85c": "85°C"
   }
 };
 
@@ -3005,7 +3077,7 @@ var galleryText = {
 
 /* --- scripts/audio-feedback.js --- */
 (() => {
-  let soundEnabled = true;
+  let soundEnabled = false;
   let audioContext = null;
   let lastToneAt = 0;
   let lastWaterDropAt = 0;
@@ -3018,9 +3090,23 @@ var galleryText = {
   let backgroundAudio = null;
   let backgroundRequested = false;
   let backgroundFadeFrame = 0;
+  let backgroundFadeDone = null;
+  let backgroundPlaybackRun = 0;
+  let pageActive = true;
+  let trustedActivation = false;
+  const hasUserActivation = () => navigator.userActivation
+    ? Boolean(navigator.userActivation.isActive || navigator.userActivation.hasBeenActive)
+    : trustedActivation;
+  const canPlayAudio = () => soundEnabled && pageActive && !document.hidden && hasUserActivation();
+  const rememberActivation = (event) => {
+    if (event.isTrusted) trustedActivation = true;
+  };
+  window.addEventListener("pointerdown", rememberActivation, { capture: true, passive: true });
+  window.addEventListener("keydown", rememberActivation, { capture: true });
+  window.addEventListener("touchstart", rememberActivation, { capture: true, passive: true });
 
   const getAudioContext = async () => {
-    if (!soundEnabled) return null;
+    if (!canPlayAudio()) return null;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
     if (!audioContext) {
@@ -3028,6 +3114,10 @@ var galleryText = {
     }
     if (audioContext.state === "suspended") {
       await audioContext.resume().catch(() => null);
+    }
+    if (!canPlayAudio()) {
+      await suspendAudioContext();
+      return null;
     }
     return audioContext;
   };
@@ -3041,7 +3131,7 @@ var galleryText = {
     lastToneAt = nowMs;
 
     const context = await getAudioContext().catch(() => null);
-    if (!context || context.state !== "running") return;
+    if (!context || context.state !== "running" || !canPlayAudio()) return;
 
     const now = context.currentTime;
     const osc = context.createOscillator();
@@ -3075,13 +3165,13 @@ var galleryText = {
     lastWaterDropAt = nowMs;
 
     const context = await getAudioContext().catch(() => null);
-    if (!context) return;
+    if (!context || !canPlayAudio()) return;
 
     if (context.state === "suspended") {
       await context.resume().catch(() => null);
     }
 
-    if (context.state !== "running") return;
+    if (context.state !== "running" || !canPlayAudio()) return;
 
     const now = context.currentTime;
     const gain = context.createGain();
@@ -3114,7 +3204,7 @@ var galleryText = {
     if (nowMs - lastUnlockAt < 520) return false;
 
     const context = await getAudioContext().catch(() => null);
-    if (!context || context.state !== "running") return false;
+    if (!context || context.state !== "running" || !canPlayAudio()) return false;
     lastUnlockAt = nowMs;
 
     const scheduledDelayMs = Number.isFinite(delayMs) ? Math.max(0, delayMs) : 0;
@@ -3168,22 +3258,26 @@ var galleryText = {
   const getBackgroundAudio = () => {
     if (backgroundAudio) return backgroundAudio;
 
-    backgroundAudio = new Audio(BACKGROUND_MUSIC_SRC);
+    backgroundAudio = new Audio();
     backgroundAudio.loop = true;
     backgroundAudio.preload = "none";
     backgroundAudio.volume = 0;
+    backgroundAudio.src = BACKGROUND_MUSIC_SRC;
     return backgroundAudio;
   };
 
   const cancelBackgroundFade = () => {
-    if (!backgroundFadeFrame) return;
-    cancelAnimationFrame(backgroundFadeFrame);
+    if (backgroundFadeFrame) cancelAnimationFrame(backgroundFadeFrame);
     backgroundFadeFrame = 0;
+    const done = backgroundFadeDone;
+    backgroundFadeDone = null;
+    done?.(true);
   };
 
   const clampVolume = (value) => Math.max(0, Math.min(1, value));
 
   const fadeBackgroundMusic = (targetVolume, duration = 560, onDone) => {
+    cancelBackgroundFade();
     const audio = backgroundAudio;
     if (!audio) {
       onDone?.();
@@ -3191,11 +3285,16 @@ var galleryText = {
     }
 
     const target = clampVolume(targetVolume);
-    cancelBackgroundFade();
+    backgroundFadeDone = onDone;
+    const complete = () => {
+      const done = backgroundFadeDone;
+      backgroundFadeDone = null;
+      done?.(false);
+    };
 
     if (duration <= 0) {
       audio.volume = clampVolume(target);
-      onDone?.();
+      complete();
       return;
     }
 
@@ -3214,7 +3313,7 @@ var galleryText = {
 
       backgroundFadeFrame = 0;
       audio.volume = clampVolume(target);
-      onDone?.();
+      complete();
     };
 
     backgroundFadeFrame = requestAnimationFrame(step);
@@ -3222,40 +3321,81 @@ var galleryText = {
 
   const playBackgroundMusic = async ({ request = true, fade = true } = {}) => {
     if (request) backgroundRequested = true;
-    if (!backgroundRequested || !soundEnabled) return false;
+    if (!backgroundRequested || !canPlayAudio()) return false;
 
+    const run = ++backgroundPlaybackRun;
+    cancelBackgroundFade();
     const audio = getBackgroundAudio();
     audio.muted = false;
 
     try {
       await audio.play();
+      if (run !== backgroundPlaybackRun || !canPlayAudio() || !backgroundRequested) {
+        // An older play() result must neither restart muted music nor stop a
+        // newer successful request after a quick off/on toggle.
+        if (!canPlayAudio() || !backgroundRequested) {
+          audio.pause();
+          document.body?.classList.remove("music-active");
+        }
+        return false;
+      }
       fadeBackgroundMusic(BACKGROUND_MUSIC_VOLUME, fade ? 680 : 0);
       document.body?.classList.add("music-active");
       return true;
     } catch {
-      document.body?.classList.remove("music-active");
+      if (run === backgroundPlaybackRun) document.body?.classList.remove("music-active");
       return false;
     }
   };
 
   const pauseBackgroundMusic = ({ remember = false, fade = true } = {}) => {
+    const run = ++backgroundPlaybackRun;
     if (!remember) backgroundRequested = false;
     if (!backgroundAudio) return Promise.resolve(null);
 
     return new Promise((resolve) => {
-      fadeBackgroundMusic(0, fade ? 360 : 0, () => {
-        backgroundAudio.pause();
-        document.body?.classList.remove("music-active");
+      fadeBackgroundMusic(0, fade && pageActive && !document.hidden ? 360 : 0, (cancelled) => {
+        if (!cancelled && run === backgroundPlaybackRun) {
+          backgroundAudio.pause();
+          document.body?.classList.remove("music-active");
+        }
         resolve(null);
       });
     });
   };
 
-  const suspendAudioContext = () => (
-    audioContext?.state === "running"
-      ? audioContext.suspend().catch(() => null)
-      : Promise.resolve(null)
-  );
+  const suspendAudioContext = async () => {
+    // Header handlers may still be awaiting a fade which a newer ON click
+    // cancelled. Do not let that stale OFF continuation suspend current audio.
+    if (canPlayAudio() || audioContext?.state !== "running") return null;
+    await audioContext.suspend().catch(() => null);
+    if (canPlayAudio() && audioContext.state === "suspended") {
+      await audioContext.resume().catch(() => null);
+    }
+    return null;
+  };
+
+  const suspendPageAudio = () => {
+    pauseBackgroundMusic({ remember: true, fade: false });
+    suspendAudioContext();
+  };
+  const resumePageAudio = () => {
+    if (!backgroundRequested || !canPlayAudio()) return;
+    if (audioContext) getAudioContext().catch(() => null);
+    playBackgroundMusic({ request: false }).catch(() => null);
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) suspendPageAudio();
+    else resumePageAudio();
+  });
+  window.addEventListener("pagehide", () => {
+    pageActive = false;
+    suspendPageAudio();
+  });
+  window.addEventListener("pageshow", () => {
+    pageActive = true;
+    resumePageAudio();
+  });
 
   window.LucianAudio = {
     getAudioContext,
@@ -3288,6 +3428,7 @@ var galleryText = {
       soundEnabled = Boolean(value);
       if (!soundEnabled) {
         pauseBackgroundMusic({ remember: true });
+        suspendAudioContext();
       } else if (backgroundRequested) {
         playBackgroundMusic({ request: false }).catch(() => null);
       }
@@ -3596,6 +3737,12 @@ window.LucianStaticText = {
       }
     });
 
+    document.querySelectorAll("[data-i18n-aria-label]").forEach((node) => {
+      const key = node.dataset.i18nAriaLabel;
+      const value = window.i18n?.[currentLang]?.[key];
+      if (value) node.setAttribute("aria-label", value);
+    });
+
     langButtons.forEach((button) => {
       button.classList.toggle("is-active", button.dataset.lang === currentLang);
       if (button.dataset.lang === "zh") button.textContent = "\u4e2d";
@@ -3624,6 +3771,8 @@ window.initLanguageRuntime = ({
     window.rebuildServicesStoryText?.();
     onChange?.(currentLang);
     window.LucianWorkGallery?.refreshLanguage?.();
+    window.LucianWorkCarousel?.refreshLanguage?.();
+    window.LucianWorkCase?.refreshLanguage?.();
     window.LucianWorkInfiniteGallery?.refreshLanguage?.();
     window.LucianWorkCategoryShowcase?.refreshLanguage?.();
   };
@@ -3702,6 +3851,18 @@ window.LucianApp = window.initLucianApp?.() || null;
   if (!section || !accordionItems.length) return;
 
   let accordionActiveIndex = -1;
+  let renderedLanguage = "";
+  const accordion = section.querySelector(".services-accordion");
+
+  accordionItems.forEach((item, index) => {
+    const content = item.querySelector(".services-accordion-content");
+    const body = item.querySelector(".services-accordion-body");
+    if (content) {
+      content.id = `service-panel-${index + 1}`;
+      item.setAttribute("aria-controls", content.id);
+    }
+    if (body) body.id = `service-description-${index + 1}`;
+  });
 
   const currentLang = () => (
     document.documentElement.lang === "en"
@@ -3719,10 +3880,17 @@ window.LucianApp = window.initLucianApp?.() || null;
       const isActive = itemIndex === nextIndex;
       item.classList.toggle("is-active", isActive);
       item.setAttribute("aria-expanded", isActive ? "true" : "false");
+      item.querySelector(".services-accordion-content")?.setAttribute("aria-hidden", String(!isActive));
+      if (isActive) item.setAttribute("aria-describedby", `service-description-${itemIndex + 1}`);
+      else item.removeAttribute("aria-describedby");
     });
   };
 
   const rebuildServicesStoryText = () => {
+    const language = currentLang();
+    if (renderedLanguage === language) return;
+    renderedLanguage = language;
+    accordion?.setAttribute("aria-label", language === "en" ? "Design services" : "服务能力");
     accordionItems.forEach((item) => {
       const label = item.querySelector(".services-accordion-label");
       const kicker = item.querySelector(".services-accordion-kicker");
@@ -3751,9 +3919,21 @@ window.LucianApp = window.initLucianApp?.() || null;
   setAccordionActive(0);
 
   accordionItems.forEach((item, index) => {
-    item.addEventListener("pointerenter", () => setAccordionActive(index));
+    item.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse") setAccordionActive(index);
+    });
     item.addEventListener("focus", () => setAccordionActive(index));
     item.addEventListener("click", () => setAccordionActive(index));
+    item.addEventListener("keydown", (event) => {
+      let nextIndex;
+      if (event.key === "ArrowRight") nextIndex = (index + 1) % accordionItems.length;
+      else if (event.key === "ArrowLeft") nextIndex = (index - 1 + accordionItems.length) % accordionItems.length;
+      else if (event.key === "Home") nextIndex = 0;
+      else if (event.key === "End") nextIndex = accordionItems.length - 1;
+      else return;
+      event.preventDefault();
+      accordionItems[nextIndex].focus();
+    });
   });
 
   window.addEventListener("lucian:site-entered", rebuildServicesStoryText);
@@ -3772,6 +3952,18 @@ window.LucianApp = window.initLucianApp?.() || null;
   const workGalleryClose = document.querySelector("#work-gallery-close");
   const workGalleryBack = document.querySelector("#work-gallery-back");
   const workDetail = document.querySelector("#work-detail");
+  if (!workGallery) return;
+  workGallery.inert = true;
+  const backgroundState = new Map();
+  const languageControls = document.createElement("div");
+  languageControls.className = "work-gallery-language";
+  languageControls.setAttribute("role", "group");
+  languageControls.setAttribute("aria-label", "Language");
+  languageControls.innerHTML = '<button type="button" data-gallery-lang="zh">中</button><button type="button" data-gallery-lang="en">EN</button>';
+  workGallery.querySelector(".work-gallery-actions")?.prepend(languageControls);
+  languageControls.querySelectorAll("button").forEach((button) => {
+    button.addEventListener("click", () => runtime?.switchLanguage?.(button.dataset.galleryLang));
+  });
 
   let galleryOpen = false;
   let galleryMode = "projects";
@@ -3781,11 +3973,12 @@ window.LucianApp = window.initLucianApp?.() || null;
   let gallerySourceItems = [];
   let galleryCurrentProject = null;
   let galleryReturnY = 0;
+  let galleryReturnFocus = null;
 
   let circularCleanup = null;
   let circularCurrentIndex = 0;
   const circularImageCache = new Map();
-  let circularPrewarmStarted = false;
+  const prewarmedCategories = new Set();
   const transparentPixel = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 
   const getCurrentLang = () => runtime?.getCurrentLang?.() || "zh";
@@ -3898,9 +4091,14 @@ window.LucianApp = window.initLucianApp?.() || null;
 
   const updateGalleryChromeText = () => {
     const currentLang = getCurrentLang();
+    languageControls.querySelectorAll("button").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.galleryLang === currentLang));
+    });
     if (workGalleryBack) workGalleryBack.textContent = galleryText[currentLang].back;
     if (workGalleryClose) {
       workGalleryClose.setAttribute("aria-label", galleryText[currentLang].close);
+      const label = workGalleryClose.querySelector(".work-gallery-close-label");
+      if (label) label.textContent = galleryText[currentLang].close;
     }
   };
 
@@ -3953,8 +4151,8 @@ window.LucianApp = window.initLucianApp?.() || null;
     let didDrag = false;
     let activeCard = null;
     let suppressNextClick = false;
+    let startX = 0;
     let startY = 0;
-    let pointerDeltaY = 0;
     let scrollTarget = 0;
     let scrollCurrent = scrollTarget;
     let dragStartTarget = scrollTarget;
@@ -3963,6 +4161,7 @@ window.LucianApp = window.initLucianApp?.() || null;
     let metrics = { width: 1, height: 1, cardWidth: 320, gap: 30 };
     let lazyImageObserver = null;
     const startedAt = performance.now();
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const getLoopIndex = (index) => {
       const total = Math.max(1, sourceItems.length);
@@ -3971,8 +4170,8 @@ window.LucianApp = window.initLucianApp?.() || null;
 
     const getColumnCount = () => {
       const width = root.clientWidth || window.innerWidth;
-      if (width >= 760) return 3;
-      return 2;
+      if (width >= 980) return 3;
+      return width >= 600 ? 2 : 1;
     };
 
     const getCardFromEvent = (event) => {
@@ -4104,16 +4303,24 @@ window.LucianApp = window.initLucianApp?.() || null;
 
     const resize = () => {
       const nextColumnCount = getColumnCount();
+      const width = Math.max(1, root.clientWidth || window.innerWidth);
+      const inset = width <= 768 ? 18 : clamp(width * 0.044, 28, 88);
+      const gap = clamp(width * 0.026, 24, 48);
+      // Reserve horizontal space for the 10px drift, scale and focus outline.
+      const availableCardWidth = Math.max(1, (width - inset * 2 - 28 - gap * (nextColumnCount - 1)) / nextColumnCount);
+      const preferredCardWidth = nextColumnCount === 1 ? Math.min(360, width - 72) : clamp(width * 0.22, 260, 430);
       metrics = {
-        width: Math.max(1, root.clientWidth || window.innerWidth),
+        width,
         height: Math.max(1, root.clientHeight || window.innerHeight),
-        cardWidth: clamp((root.clientWidth || window.innerWidth) * 0.22, 260, 430),
-        gap: clamp(24, (root.clientWidth || window.innerWidth) * 0.026, 48)
+        cardWidth: Math.min(preferredCardWidth, availableCardWidth),
+        gap,
       };
       root.style.setProperty("--waterfall-card-width", `${metrics.cardWidth}px`);
       root.style.setProperty("--waterfall-gap", `${metrics.gap}px`);
       if (!columns.length || nextColumnCount !== columnCount) {
+        const focusWasInTrack = root.contains(document.activeElement);
         buildColumns();
+        if (focusWasInTrack) workGalleryClose?.focus({ preventScroll: true });
       } else {
         columns.forEach((column) => {
           column.height = Math.max(1, column.list.scrollHeight / 4);
@@ -4122,24 +4329,26 @@ window.LucianApp = window.initLucianApp?.() || null;
     };
 
     const render = () => {
-      if (disposed) return;
-      scrollCurrent += (scrollTarget - scrollCurrent) * 0.055;
-      const elapsed = (performance.now() - startedAt) / 1000;
+      raf = 0;
+      if (disposed || document.hidden) return;
+      scrollCurrent += (scrollTarget - scrollCurrent) * (reducedMotion.matches ? 1 : 0.055);
+      const animateDecorations = !reducedMotion.matches && !root.contains(document.activeElement);
+      const elapsed = animateDecorations ? (performance.now() - startedAt) / 1000 : 0;
 
       columns.forEach((column, columnIndex) => {
         const direction = columnIndex % 2 === 0 ? 1 : -1;
         const offset = columnIndex * column.height * 0.21;
         const raw = scrollCurrent * column.speed * direction + offset;
         const loop = ((raw % column.height) + column.height) % column.height;
-        const driftX = Math.sin(elapsed * 0.24 + columnIndex * 1.7) * 10;
-        const driftY = Math.sin(elapsed * 0.34 + columnIndex * 2.1) * 22;
+        const driftX = animateDecorations ? Math.sin(elapsed * 0.24 + columnIndex * 1.7) * 10 : 0;
+        const driftY = animateDecorations ? Math.sin(elapsed * 0.34 + columnIndex * 2.1) * 22 : 0;
         column.list.style.transform = `translate3d(${driftX.toFixed(2)}px, ${(-column.height + loop + driftY).toFixed(2)}px, 0)`;
 
         const cards = column.list.children;
         for (let index = 0; index < cards.length; index += 1) {
           const card = cards[index];
-          const wave = Math.sin(elapsed * 0.52 + index * 0.74 + columnIndex * 1.25) * 5.2;
-          const breathe = 1 + Math.sin(elapsed * 0.38 + index * 0.41) * 0.006;
+          const wave = animateDecorations ? Math.sin(elapsed * 0.52 + index * 0.74 + columnIndex * 1.25) * 5.2 : 0;
+          const breathe = animateDecorations ? 1 + Math.sin(elapsed * 0.38 + index * 0.41) * 0.006 : 1;
           card.style.transform = `translate3d(0, ${wave.toFixed(2)}px, 0) scale(${breathe.toFixed(4)})`;
           const img = card.querySelector("img");
           if (img) {
@@ -4148,15 +4357,26 @@ window.LucianApp = window.initLucianApp?.() || null;
         }
       });
 
-      raf = window.requestAnimationFrame(render);
+      if (animateDecorations || Math.abs(scrollTarget - scrollCurrent) > 0.1) raf = window.requestAnimationFrame(render);
+    };
+
+    const refreshMotion = () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = 0;
+      if (!disposed && !document.hidden) raf = window.requestAnimationFrame(render);
+    };
+    const onResize = () => {
+      resize();
+      refreshMotion();
     };
 
     const onWheel = (event) => {
-      if (!isCircularGallery() || !isGalleryBrowsingMode()) return;
+      if (!isCircularGallery() || !isGalleryBrowsingMode() || event.ctrlKey || !root.contains(event.target)) return;
       event.preventDefault();
       event.stopPropagation();
       const delta = Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
       scrollTarget += delta * 0.68;
+      refreshMotion();
     };
 
     const onPointerDown = (event) => {
@@ -4165,8 +4385,8 @@ window.LucianApp = window.initLucianApp?.() || null;
       isDown = true;
       didDrag = false;
       activeCard = getCardFromEvent(event);
+      startX = event.clientX;
       startY = event.clientY;
-      pointerDeltaY = 0;
       dragStartTarget = scrollTarget;
       root.classList.add("is-dragging");
       root.setPointerCapture?.(event.pointerId);
@@ -4175,10 +4395,10 @@ window.LucianApp = window.initLucianApp?.() || null;
     const onPointerMove = (event) => {
       if (!isDown) return;
       const dy = event.clientY - startY;
-      pointerDeltaY = dy;
-      if (Math.abs(dy) > 14) {
+      if (Math.hypot(event.clientX - startX, dy) > 14) {
         didDrag = true;
         scrollTarget = dragStartTarget - dy * 1.4;
+        refreshMotion();
       }
     };
 
@@ -4187,7 +4407,7 @@ window.LucianApp = window.initLucianApp?.() || null;
       isDown = false;
       root.classList.remove("is-dragging");
       root.releasePointerCapture?.(event.pointerId);
-      if (didDrag && Math.abs(pointerDeltaY) > 14) {
+      if (didDrag) {
         activeCard = null;
         return;
       }
@@ -4197,6 +4417,14 @@ window.LucianApp = window.initLucianApp?.() || null;
       if (!card) return;
       suppressNextClick = true;
       openCard(card);
+    };
+
+    const onPointerCancel = (event) => {
+      isDown = false;
+      didDrag = true;
+      activeCard = null;
+      root.classList.remove("is-dragging");
+      if (root.hasPointerCapture?.(event.pointerId)) root.releasePointerCapture(event.pointerId);
     };
 
     const onClick = (event) => {
@@ -4215,27 +4443,35 @@ window.LucianApp = window.initLucianApp?.() || null;
     };
 
     resize();
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", onResize);
     window.addEventListener("wheel", onWheel, { passive: false, capture: true });
     root.addEventListener("pointerdown", onPointerDown);
     root.addEventListener("pointermove", onPointerMove);
     root.addEventListener("pointerup", onPointerUp);
-    root.addEventListener("pointercancel", onPointerUp);
+    root.addEventListener("pointercancel", onPointerCancel);
     root.addEventListener("click", onClick, true);
-    raf = window.requestAnimationFrame(render);
+    root.addEventListener("focusin", refreshMotion);
+    root.addEventListener("focusout", refreshMotion);
+    document.addEventListener("visibilitychange", refreshMotion);
+    reducedMotion.addEventListener("change", refreshMotion);
+    render();
 
     circularCleanup = () => {
       disposed = true;
       if (raf) window.cancelAnimationFrame(raf);
       lazyImageObserver?.disconnect();
       lazyImageObserver = null;
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("wheel", onWheel, { capture: true });
       root.removeEventListener("pointerdown", onPointerDown);
       root.removeEventListener("pointermove", onPointerMove);
       root.removeEventListener("pointerup", onPointerUp);
-      root.removeEventListener("pointercancel", onPointerUp);
+      root.removeEventListener("pointercancel", onPointerCancel);
       root.removeEventListener("click", onClick, true);
+      root.removeEventListener("focusin", refreshMotion);
+      root.removeEventListener("focusout", refreshMotion);
+      document.removeEventListener("visibilitychange", refreshMotion);
+      reducedMotion.removeEventListener("change", refreshMotion);
       root.classList.remove("is-dom-fallback", "is-waterfall");
       root.innerHTML = "";
     };
@@ -4273,16 +4509,11 @@ window.LucianApp = window.initLucianApp?.() || null;
     initCircularGallery(items);
   };
 
-  const prewarmCircularGallery = () => {
-    if (circularPrewarmStarted) return;
-    circularPrewarmStarted = true;
-    const runIdle = window.requestIdleCallback || ((callback) => window.setTimeout(callback, 650));
-
-    runIdle(() => {
-      const items = Object.keys(window.workGalleryProjects || {})
-        .flatMap((categoryKey) => getGalleryProjects(categoryKey).slice(0, 2))
-        .slice(0, 10);
-      items.forEach((item) => {
+  const prewarmCircularGallery = (category) => {
+    if (prewarmedCategories.has(category) || navigator.connection?.saveData) return;
+    prewarmedCategories.add(category);
+    // A pointer/focus on an actual entry is intent; idle page load is not.
+    getCategoryBrowseItems(category).slice(0, 2).forEach((item) => {
         const src = item.cover || item.src;
         if (src && !circularImageCache.has(src)) {
           const img = new Image();
@@ -4292,8 +4523,7 @@ window.LucianApp = window.initLucianApp?.() || null;
           circularImageCache.set(src, img);
           if (img.decode) img.decode().catch(() => {});
         }
-      });
-    }, { timeout: 2600 });
+    });
   };
 
   const renderProjectDetail = (project, index) => {
@@ -4304,9 +4534,9 @@ window.LucianApp = window.initLucianApp?.() || null;
     const cover = items[0] || project;
     const title = getGalleryItemTitle(project, index);
     const categoryTitle = copy.categoryTitles?.[project.categoryKey] || copy.project;
-    const imageLabel = currentLang === "zh" ? `${items.length} 张图片` : `${items.length} IMAGES`;
     const summary = getGalleryCategoryDescription(project);
     const detailItems = items.length ? items : [cover];
+    const imageLabel = currentLang === "zh" ? `${detailItems.length} 张图片` : `${detailItems.length} IMAGES`;
     const getProjectFrameClass = (item) => (
       /\.png(?:[?#].*)?$/i.test(item?.src || "") ? " is-png-frame" : ""
     );
@@ -4334,7 +4564,7 @@ window.LucianApp = window.initLucianApp?.() || null;
                     src="${item.src}"
                     alt=""
                     decoding="async"
-                    loading="${itemIndex < 2 ? "eager" : "lazy"}"
+                    loading="${itemIndex === 0 ? "eager" : "lazy"}"
                     ${itemIndex === 0 ? 'fetchpriority="high"' : 'fetchpriority="low"'}
                   >
                   <figcaption class="work-project-image-caption">${String(itemIndex + 1).padStart(2, "0")} / ${getGalleryItemTitle(item, itemIndex)}</figcaption>
@@ -4362,6 +4592,7 @@ window.LucianApp = window.initLucianApp?.() || null;
     updateGalleryChromeText();
     updateGalleryHeader(project, galleryStep);
     workGallery.scrollTo({ top: 0, behavior: "auto" });
+    workGalleryBack?.focus({ preventScroll: true });
     if (playTone) runtime?.playUiTone?.("click");
   };
 
@@ -4372,15 +4603,26 @@ window.LucianApp = window.initLucianApp?.() || null;
     workGallery.classList.remove("is-detail", "is-project-detail");
     if (workDetail) workDetail.innerHTML = "";
     galleryCurrentProject = null;
-    const projects = getGalleryProjects(galleryCategory);
+    const projects = gallerySourceItems.length ? gallerySourceItems : getGalleryProjects(galleryCategory);
     buildGalleryItems(projects);
     const activeProject = projects[galleryStep] || projects[0];
     updateGalleryHeader(activeProject, galleryStep);
+    const candidates = Array.from(workGalleryTrack.querySelectorAll(`.work-waterfall-card[data-index="${galleryStep}"]`))
+      .map((element) => {
+        const box = element.getBoundingClientRect();
+        const width = Math.max(0, Math.min(box.right, window.innerWidth) - Math.max(box.left, 0));
+        const height = Math.max(0, Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0));
+        return { element, visibleArea: width * height };
+      })
+      .sort((a, b) => b.visibleArea - a.visibleArea);
+    const returnCard = candidates[0]?.visibleArea > 0 ? candidates[0].element : null;
+    (returnCard || workGalleryClose)?.focus({ preventScroll: true });
   };
 
   const refreshLanguage = () => {
     updateGalleryChromeText();
     if (!workGallery || !galleryOpen) return;
+    const focusWasInTrack = workGalleryTrack?.contains(document.activeElement);
 
     const items = gallerySourceItems.length ? gallerySourceItems : getGalleryProjects(galleryCategory);
 
@@ -4394,10 +4636,26 @@ window.LucianApp = window.initLucianApp?.() || null;
     buildGalleryItems(items);
     const activeItem = items[galleryStep];
     updateGalleryHeader(activeItem, galleryStep);
+    if (focusWasInTrack) workGalleryClose?.focus({ preventScroll: true });
   };
 
   const showGallery = () => {
+    window.LucianWechatModal?.close?.({ restoreFocus: false });
+    window.LucianWorkCase?.close?.({ restoreFocus: false });
     runtime?.hideWorksPreview?.();
+    if (!galleryOpen) {
+      galleryReturnFocus = document.activeElement;
+      let branch = workGallery;
+      while (branch.parentElement) {
+        Array.from(branch.parentElement.children).forEach((element) => {
+          if (element === branch) return;
+          backgroundState.set(element, element.inert);
+          element.inert = true;
+        });
+        branch = branch.parentElement;
+        if (branch === document.body) break;
+      }
+    }
     galleryReturnY = window.scrollY || window.pageYOffset || 0;
     document.body.classList.add("work-gallery-open");
     document.documentElement.classList.add("work-gallery-open");
@@ -4406,6 +4664,10 @@ window.LucianApp = window.initLucianApp?.() || null;
     void workGallery.offsetWidth;
     workGallery.classList.add("is-open");
     galleryOpen = true;
+    workGallery.inert = false;
+    void workGallery.offsetWidth;
+    workGalleryClose?.focus({ preventScroll: true });
+    window.dispatchEvent(new CustomEvent("lucian:work-overlay-change", { detail: { type: "gallery", open: true } }));
     runtime?.playUiTone?.("click");
   };
 
@@ -4438,6 +4700,10 @@ window.LucianApp = window.initLucianApp?.() || null;
     if (row.dataset.featuredOnly === "true") return;
     const category = row.dataset.category || "oem";
     const title = row.querySelector(".works-row-name")?.textContent.trim() || getCategoryTitle(category);
+    if (["brand", "aigc"].includes(category)) {
+      openCategory(category, title);
+      return;
+    }
     if (row.dataset.projectIndex) {
       openProject({ category, projectIndex: row.dataset.projectIndex, title });
       return;
@@ -4465,23 +4731,13 @@ window.LucianApp = window.initLucianApp?.() || null;
     openProjectDetail(galleryStep, { playTone: false });
   };
 
-  const close = () => {
-    if (!workGallery) return;
+  const close = ({ restoreFocus = true, restoreScroll = true } = {}) => {
+    if (!workGallery || !galleryOpen) return;
     const restorePageScroll = () => {
-      if (galleryReturnY <= 0) return;
+      if (!restoreScroll || galleryReturnY <= 0) return;
       window.scrollTo(0, galleryReturnY);
-      window.requestAnimationFrame(() => window.scrollTo(0, galleryReturnY));
     };
 
-    if (!galleryOpen) {
-      workGallery.classList.remove("is-open", "is-detail", "is-project-detail", "is-circular");
-      workGallery.setAttribute("aria-hidden", "true");
-      document.body.classList.remove("work-gallery-open");
-      document.documentElement.classList.remove("work-gallery-open");
-      if (workGalleryTrack) workGalleryTrack.innerHTML = "";
-      restorePageScroll();
-      return;
-    }
     galleryOpen = false;
     galleryMode = "projects";
     galleryCurrentProject = null;
@@ -4491,17 +4747,27 @@ window.LucianApp = window.initLucianApp?.() || null;
     workGallery.classList.remove("is-detail");
     workGallery.classList.remove("is-project-detail");
     workGallery.classList.remove("is-circular");
-    workGallery.setAttribute("aria-hidden", "true");
     document.body.classList.remove("work-gallery-open");
     document.documentElement.classList.remove("work-gallery-open");
+    backgroundState.forEach((inert, element) => { element.inert = inert; });
+    backgroundState.clear();
     if (workDetail) workDetail.innerHTML = "";
     if (workGalleryTrack) workGalleryTrack.innerHTML = "";
     if (workGalleryDescription) workGalleryDescription.textContent = "";
     restorePageScroll();
+    if (restoreFocus && galleryReturnFocus?.isConnected) galleryReturnFocus.focus({ preventScroll: true });
+    if (workGallery.contains(document.activeElement)) document.activeElement.blur();
+    workGallery.inert = true;
+    workGallery.setAttribute("aria-hidden", "true");
+    galleryReturnFocus = null;
+    window.dispatchEvent(new CustomEvent("lucian:work-overlay-change", { detail: { type: "gallery", open: false } }));
   };
 
   worksRows.forEach((row) => {
     if (row.dataset.featuredOnly === "true") return;
+    const prewarm = () => prewarmCircularGallery(row.dataset.category || "oem");
+    row.addEventListener("pointerenter", prewarm, { once: true });
+    row.addEventListener("focus", prewarm, { once: true });
     row.addEventListener("click", () => openWorkGallery(row));
     row.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" && event.key !== " ") return;
@@ -4513,15 +4779,34 @@ window.LucianApp = window.initLucianApp?.() || null;
   workGalleryBack?.addEventListener("click", returnToGalleryIndex);
   workGalleryClose?.addEventListener("click", close);
   window.addEventListener("keydown", (event) => {
+    if (!galleryOpen) return;
     if (event.key === "Escape" && document.querySelector("#wechat-qr-modal.is-open")) return;
-    if (event.key === "Escape") close();
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    } else if (event.key === "Tab") {
+      const focusable = Array.from(workGallery.querySelectorAll('button:not([disabled]), a[href], [tabindex="0"]'))
+        .filter((element) => {
+          const box = element.getBoundingClientRect();
+          return box.width && box.height && box.bottom > 0 && box.top < window.innerHeight
+            && box.right > 0 && box.left < window.innerWidth && getComputedStyle(element).visibility !== "hidden";
+        });
+      const index = focusable.indexOf(document.activeElement);
+      const next = index < 0 ? (event.shiftKey ? focusable.length - 1 : 0)
+        : (index + (event.shiftKey ? -1 : 1) + focusable.length) % focusable.length;
+      event.preventDefault();
+      (focusable[next] || workGalleryClose)?.focus({ preventScroll: true });
+    }
+  });
+  document.addEventListener("focusin", (event) => {
+    if (galleryOpen && !workGallery.contains(event.target)) workGalleryClose?.focus({ preventScroll: true });
   });
 
   updateGalleryChromeText();
-  prewarmCircularGallery();
 
   window.LucianWorkGallery = {
     close,
+    isOpen: () => galleryOpen,
     openCategory,
     openProject,
     refreshLanguage,
@@ -4533,7 +4818,8 @@ window.LucianApp = window.initLucianApp?.() || null;
 /* ============================================================================
    Work case data — 深度案例内容
    按 "category:projectIndex" 作键，对应 index.html 里 works-row 的
-   data-category + data-project-index。内容均由 Lucian 本人确认，勿编造。
+   data-category + data-project-index。未知指标和编辑备注不在前台展示；
+   新增项目事实需由 Lucian 确认，勿编造。
    新增案例：复制一个块、填四要素 (背景/约束/判断/结果) 即可。
    ============================================================================ */
 window.workCaseData = {
@@ -4609,18 +4895,15 @@ window.workCaseData = {
     },
     series: [],
     context:
-      "安吉尔净水品牌礼品包装定制项目，面向企业礼赠渠道。[?]（请补充：节令/时间/出货量/是否有后续合作）",
+      "安吉尔净水品牌礼品包装定制项目，面向企业礼赠渠道。",
     stats: [
-      { n: "[?]", plus: false, l: "出货量<br>（请确认）" },
-      { n: "[?]", plus: false, l: "项目周期<br>（请确认）" },
       { n: "1", plus: false, l: "套方案<br>定稿落地" },
     ],
   },
 
   // 超级粽棒 —— oem 列表第 4 项 (projectIndex 3)
-  // ⚠️ [?] 标记处请 Lucian 校对
   "oem:3": {
-    eyebrowLeft: "SELECTED WORK — 02",
+    eyebrowLeft: "SELECTED WORK — 03",
     eyebrowRight: "PACKAGING / OEM",
     coverIdx: "端午 · OEM礼盒",
     coverTitle: "超级粽棒",
@@ -4656,7 +4939,6 @@ window.workCaseData = {
     context:
       "端午节令 OEM 包装项目。客户需要一款在企业福利渠道有辨识度、能和传统礼盒拉开距离的产品。预算有限制，需要在有限结构内做出最大视觉冲击。",
     stats: [
-      { n: "[?]", plus: false, l: "实际出货量<br>（请确认）" },
       { n: "1", plus: false, l: "套 IP 形象<br>覆盖全系列" },
       { n: "2", plus: false, l: "主要格式<br>礼盒 + 手提袋" },
     ],
@@ -4664,7 +4946,7 @@ window.workCaseData = {
 
   // 24 年端午 —— oem 列表第 2 项 (projectIndex 1)
   "oem:1": {
-    eyebrowLeft: "SELECTED WORK — 04",
+    eyebrowLeft: "SELECTED WORK — 02",
     eyebrowRight: "PACKAGING / OEM",
     coverIdx: "端午 · OEM礼盒",
     coverTitle: "24 年端午",
@@ -4698,11 +4980,9 @@ window.workCaseData = {
       },
     ],
     context:
-      "2024 年端午节 OEM 包装项目，覆盖 [?] 个价格带，从电商自营到线下礼品渠道同步铺货。全系列 7 款 SKU 由我独立设计并跟进打样交付。",
+      "2024 年端午节 OEM 包装项目，从电商自营到线下礼品渠道同步铺货。全系列 7 款 SKU 由我独立设计并跟进打样交付。",
     stats: [
       { n: "7", plus: false, l: "款 SKU<br>全系列" },
-      { n: "[?]", plus: false, l: "总出货量<br>（请确认）" },
-      { n: "[?]", plus: false, l: "最高单款<br>（请确认）" },
     ],
   },
 
@@ -4742,18 +5022,15 @@ window.workCaseData = {
       },
     ],
     context:
-      "追觅科技企业福利渠道礼品包装定制项目。[?]（请补充：节令/时间/是否有具体产品内容物）",
+      "追觅科技企业福利渠道礼品包装定制项目。",
     stats: [
-      { n: "[?]", plus: false, l: "出货量<br>（请确认）" },
       { n: "3", plus: false, l: "件套<br>手提袋 + 礼盒 + 配件" },
-      { n: "[?]", plus: false, l: "项目周期<br>（请确认）" },
     ],
   },
 
   // 顾家家居 —— gift 列表第 4 项 (projectIndex 3)
-  // ⚠️ [?] 标记处请 Lucian 校对
   "gift:3": {
-    eyebrowLeft: "SELECTED WORK — 03",
+    eyebrowLeft: "SELECTED WORK — 04",
     eyebrowRight: "PACKAGING / GIFT",
     coverIdx: "企业福利 · 节令礼盒",
     coverTitle: "顾家",
@@ -4787,14 +5064,220 @@ window.workCaseData = {
       },
     ],
     context:
-      "顾家家居企业礼品包装定制项目，面向节令福利发放渠道。[?]（请补充：项目背景/时间/是否量产）",
+      "顾家家居企业礼品包装定制项目，面向节令福利发放渠道。",
     stats: [
-      { n: "[?]", plus: false, l: "出货量<br>（请确认）" },
-      { n: "[?]", plus: false, l: "项目周期<br>（请确认）" },
       { n: "3", plus: false, l: "个方案<br>最终选定方案2" },
     ],
   },
 };
+
+// English copy shares the Chinese entries' image paths, layouts, and known metrics.
+// Each generated `en` entry is a complete case object for the existing renderer.
+(function () {
+  var english = {
+    "oem:2": {
+      coverIdx: "MID-AUTUMN · SEASONAL GIFTS",
+      coverTitle: "Mid-Autumn",
+      coverYear: "2024 — In-house brand",
+      coverMeta: "One client · One project<br>5 packaging systems · All produced",
+      hero: {
+        title: "Round Edition",
+        sub: "ROUND EDITION · LEAD DESIGN · DEEP BLUE / GOLD-FOILED MOON PHASES",
+      },
+      statement: {
+        quote: 'Within one project,<br>every design should <em>stand on its own</em>,<br>not just change the color of a template.',
+        support:
+          "In the employee gifting channel, lookalike designs struggle to sell. I used color as the first point of distinction so all five designs could hold their own side by side. A range of styles, from Chinese elegance and Western modernity to traditional motifs and bold color contrasts, then addressed different tastes and price points.",
+      },
+      series: [
+        {
+          name: "Floral Shadows",
+          caption: "Sky blue · Fine-line florals",
+          note: "The series begins with a shared visual framework, then gives each design its own character. Floral Shadows takes a quieter direction, using open space and delicate linework for gifting occasions with a younger, female-oriented audience.",
+        },
+        {
+          name: "Warm Orange",
+          caption: "Warm orange · A festive palette",
+          note: "Warm Orange carries the most festive mood. Its saturated, lively palette suits broad employee gifting: immediately recognizable as both Mid-Autumn and a celebration.",
+        },
+        {
+          items: [
+            { name: "Mint Gathering", caption: "Mint green · Quiet elegance" },
+            { name: "Soft Green Gifts", caption: "Soft green · Everyday gifting" },
+          ],
+        },
+      ],
+      context:
+        "A Mid-Autumn project for the company's own brand. The season delivered eight gift-box designs across different price points, five of which I led. For employee gifting, the challenge was to make every design feel fresh while balancing a presentable gift with its price.",
+      stats: [
+        { l: "Traditional osmanthus design (yellow)<br>Highest shipment volume" },
+        { l: "Bamboo Moon<br>The client's favorite" },
+        { l: "Gift-box designs I led<br>Across the full season" },
+      ],
+    },
+    "gift:1": {
+      coverIdx: "CORPORATE GIFTS · WATER PURIFICATION",
+      coverTitle: "Angel",
+      coverYear: "Angel Water — Gift packaging",
+      coverMeta: "An established water purification brand<br>Custom channel gifts",
+      hero: {
+        title: "Angel Gift Packaging",
+        sub: "GIFT PACKAGING · WATER PURIFICATION BRAND · CORPORATE GIFTING",
+      },
+      statement: {
+        quote: 'For a water purification brand,<br>gift packaging should feel like water:<br><em>restrained, clear, and free of excess</em>.',
+        support:
+          "Angel is an established water purification brand in China. This packaging serves corporate gifting, often for holidays or client relationships. The central design decision was to make cleanliness the theme, directly reflecting the brand's core value while retaining a sense of occasion and quality before the gift is opened. Color, finishes, and structure were simplified, concentrating the budget on the details that shape the first impression.",
+      },
+      series: [],
+      context: "Custom gift packaging for Angel, designed for corporate gifting channels.",
+      stats: [{ l: "Packaging concept<br>Finalized and delivered" }],
+    },
+    "oem:3": {
+      coverIdx: "DRAGON BOAT FESTIVAL · OEM GIFTS",
+      coverTitle: "Super Zongbang",
+      coverYear: "OEM — Seasonal packaging",
+      coverMeta: "Character-led identity<br>Applied across product formats",
+      hero: {
+        title: "Super Zongbang",
+        sub: "DRAGON BOAT FESTIVAL · IP CHARACTER PACKAGING",
+      },
+      statement: {
+        quote: 'In a sea of similar seasonal gift boxes,<br><em>style creates distinction</em>.<br>Be recognized before being chosen.',
+        support:
+          "Dragon Boat Festival gift boxes often follow the same formula: green palettes, bamboo leaves, and traditional motifs. Super Zongbang takes the opposite approach. A character leads the design, with contrasting colors and bold typography setting it apart from conventional packaging. Designed for employee gifting and online gift sales, it needs to be instantly recognizable on both shelves and screens.",
+      },
+      series: [
+        {
+          name: "Key Visual · The Character",
+          caption: "Deep green · Contrasting carry bag",
+          note: "A zongzi-inspired character in sunglasses and sporty colors breaks away from the formal tone of traditional seasonal gift boxes, speaking directly to employees aged 18–35.",
+        },
+        {
+          name: "Extending the Series",
+          caption: "Multiple formats · Gift box and bag",
+          note: "The character appears on both gift-box fronts and shopping bags. A shared color system keeps the series coherent and recognizable at different sizes.",
+        },
+      ],
+      context:
+        "An OEM packaging project for the Dragon Boat Festival. The client needed a distinctive product for employee gifting that could stand apart from traditional gift boxes. With a limited budget and structural options, the aim was to make the strongest possible visual impact.",
+      stats: [
+        { l: "Character identity<br>Across the full series" },
+        { l: "Main formats<br>Gift box and carry bag" },
+      ],
+    },
+    "oem:1": {
+      coverIdx: "DRAGON BOAT FESTIVAL · OEM GIFTS",
+      coverTitle: "Dragon Boat 2024",
+      coverYear: "2024 — OEM private-label packaging",
+      coverMeta: "A multi-SKU series<br>End-to-end OEM design",
+      hero: {
+        title: "Dragon Boat 2024",
+        sub: "OEM PACKAGING · DRAGON BOAT FESTIVAL · GIFT-BOX SERIES",
+      },
+      statement: {
+        quote: 'A series does not need every design to <em>look alike</em>.<br>Each should <em>stand on its own</em><br>and still belong together.',
+        support:
+          "Seven SKUs share a visual foundation: consistent structure, information hierarchy, and a core color range. Each takes its own direction in illustration, color balance, materials, and finishes, giving buyers options for different budgets while keeping the series coherent on the shelf.",
+      },
+      series: [
+        {
+          name: "Series Key Visual",
+          caption: "Consistent structure · Distinctive palettes",
+          note: "From final artwork to sampling, print color reproduction required the most discussion. In OEM projects, specifying production finishes at the proposal stage is particularly important; otherwise, printed colors can differ considerably from the screen.",
+        },
+        {
+          items: [
+            { name: "Premium Edition", caption: "Wrapped rigid box · Gold-foil lines" },
+            { name: "Mid-range Edition", caption: "Lid-and-base box · Standard finishes" },
+          ],
+        },
+      ],
+      context:
+        "OEM packaging for the 2024 Dragon Boat Festival, distributed through both direct e-commerce and offline gift channels. I independently designed all seven SKUs and followed the project through sampling and delivery.",
+      stats: [{ l: "SKUs<br>Across the full series" }],
+    },
+    "gift:7": {
+      coverIdx: "EMPLOYEE GIFTS · TECHNOLOGY",
+      coverTitle: "Dreame",
+      coverYear: "Dreame Technology — Corporate gifts",
+      coverMeta: "A leading technology brand<br>Employee gift packaging",
+      hero: {
+        title: "Dreame Gift Packaging",
+        sub: "GIFT PACKAGING · TECHNOLOGY BRAND · EMPLOYEE GIFTING",
+      },
+      statement: {
+        quote: 'Gift packaging for a technology brand<br>should be neither too austere nor too sweet:<br><em>professional, with a sense of warmth</em>.',
+        support:
+          "Dreame is a leading smart cleaning appliance brand in China. Its corporate gift packaging needs to balance technology with the experience of receiving a gift. Too industrial, and it feels like being issued a piece of equipment; too decorative, and the brand loses its character. A restrained palette and clean layouts form the foundation, accented with the brand color to express quality in everyday life.",
+      },
+      series: [
+        {
+          name: "Gift Carry Bag",
+          caption: "Brand colors · Lightweight design",
+          note: "The carry bag creates the first visual impression of the gift set and gives the brand visibility as it moves through an office. A clean layout and clear identity support the product without competing with it.",
+        },
+        {
+          name: "Extending the Series",
+          caption: "Formats in multiple sizes",
+          note: "The same visual language extends to different packaging sizes, maintaining a consistent series.",
+        },
+      ],
+      context: "Custom gift packaging for Dreame Technology's employee gifting channel.",
+      stats: [{ l: "Pieces in the set<br>Carry bag, gift box, and accessory" }],
+    },
+    "gift:3": {
+      coverIdx: "EMPLOYEE GIFTS · SEASONAL PACKAGING",
+      coverTitle: "KUKA Home",
+      coverYear: "KUKA Home — Corporate gifts",
+      coverMeta: "An established brand's gifting channel<br>Custom gift packaging",
+      hero: {
+        title: "KUKA Home Gift Box",
+        sub: "GIFT PACKAGING · EMPLOYEE GIFTS · HOME FURNISHING BRAND",
+      },
+      statement: {
+        quote: 'Gift packaging for an established brand<br>must first <em>live up to the brand</em>,<br>then look good.',
+        support:
+          "KUKA Home is a leading sofa and home furnishing brand in China. Its gift packaging needs to communicate the brand's quality while staying within a reasonable corporate gifting budget. The core design decision was to use material character and open space instead of complex patterns, making the packaging feel restrained and refined rather than simply enlarging the logo.",
+      },
+      series: [
+        {
+          name: "Main Gift-box Concept",
+          caption: "Restrained colors · Quality first",
+          note: "A light palette and an impressed logo convey quality rather than festivity, reflecting KUKA Home's positioning in consumers' minds.",
+        },
+        {
+          items: [
+            { name: "Design Details", caption: "Materials · Impressed finish · Opening structure" },
+            { name: "The Complete Presentation", caption: "Corporate gifting" },
+          ],
+        },
+      ],
+      context: "Custom corporate gift packaging for KUKA Home's seasonal employee gifting channel.",
+      stats: [{ l: "Concepts developed<br>Concept 2 selected" }],
+    },
+  };
+
+  Object.keys(english).forEach(function (key) {
+    var source = window.workCaseData[key];
+    var copy = english[key];
+    source.en = Object.assign({}, source, copy, {
+      hero: Object.assign({}, source.hero, copy.hero),
+      series: source.series.map(function (section, index) {
+        var translated = Object.assign({}, section, copy.series[index]);
+        if (section.items) {
+          translated.items = section.items.map(function (item, itemIndex) {
+            return Object.assign({}, item, copy.series[index].items[itemIndex]);
+          });
+        }
+        return translated;
+      }),
+      stats: source.stats.map(function (stat, index) {
+        return Object.assign({}, stat, copy.stats[index]);
+      }),
+    });
+  });
+})();
 
 
 /* --- scripts/work-case.js --- */
@@ -4818,6 +5301,7 @@ window.workCaseData = {
   };
 
   const playTone = (type) => window.LucianRuntime?.playUiTone?.(type);
+  const getLang = () => document.documentElement.lang.startsWith("en") ? "en" : "zh";
 
   // ---- overlay shell ----
   const overlay = document.createElement("div");
@@ -4825,8 +5309,11 @@ window.workCaseData = {
   overlay.setAttribute("aria-hidden", "true");
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-labelledby", "work-case-title");
+  overlay.inert = true;
   overlay.innerHTML =
     '<button class="work-case-close" type="button" aria-label="关闭案例">✕</button>' +
+    '<div class="work-case-language" role="group" aria-label="Language"><button type="button" data-case-lang="zh">中</button><button type="button" data-case-lang="en">EN</button></div>' +
     '<div class="work-case-body"></div>';
   document.body.appendChild(overlay);
   const body = overlay.querySelector(".work-case-body");
@@ -4842,7 +5329,7 @@ window.workCaseData = {
           .map(
             (it) =>
               '<figure class="work-case-fig work-case-col-half">' +
-              `<img src="${esc(it.src)}" alt="${esc(it.name)}" decoding="async">` +
+              `<img src="${esc(it.src)}" alt="${esc(it.name)}" loading="lazy" decoding="async">` +
               '<figcaption class="work-case-fig-lbl">' +
               `<span class="n">${esc(it.name)}</span><span class="c">${esc(it.caption)}</span>` +
               "</figcaption></figure>"
@@ -4855,7 +5342,7 @@ window.workCaseData = {
     return (
       `<div class="work-case-series-row${rev}">` +
       '<figure class="work-case-fig work-case-col-wide">' +
-      `<img src="${esc(block.src)}" alt="${esc(block.name)}" decoding="async">` +
+      `<img src="${esc(block.src)}" alt="${esc(block.name)}" loading="lazy" decoding="async">` +
       '<figcaption class="work-case-fig-lbl">' +
       `<span class="n">${esc(block.name)}</span><span class="c">${esc(block.caption)}</span>` +
       "</figcaption></figure>" +
@@ -4876,7 +5363,7 @@ window.workCaseData = {
       .join("");
 
   const render = (c) => {
-    const counter = { n: 0 };
+    const english = getLang() === "en";
     body.innerHTML =
       // RUNNING HEAD (fixed)
       '<div class="work-case-runhead">' +
@@ -4887,7 +5374,7 @@ window.workCaseData = {
       '<section class="work-case-cover">' +
         `<div class="work-case-cover-idx">${esc(c.coverIdx)}</div>` +
         '<div class="work-case-cover-headline">' +
-          `<h1 class="work-case-cover-title">${esc(c.coverTitle)}<span class="work-case-cover-year">${esc(c.coverYear)}</span></h1>` +
+          `<h1 class="work-case-cover-title" id="work-case-title">${esc(c.coverTitle)}<span class="work-case-cover-year">${esc(c.coverYear)}</span></h1>` +
           '<div class="work-case-cover-side">' +
             `<span class="work-case-cover-en">${esc(c.coverEn)}</span>` +
             `<div class="work-case-cover-meta">${esc(c.coverMeta)}</div>` +
@@ -4897,7 +5384,7 @@ window.workCaseData = {
       // HERO
       (c.hero
         ? '<section class="work-case-bleed">' +
-          `<img src="${esc(c.hero.src)}" alt="${esc(c.hero.title)}">` +
+          `<img src="${esc(c.hero.src)}" alt="${esc(c.hero.title)}" decoding="async">` +
           '<div class="work-case-bleed-cap">' +
           `<div class="t">${esc(c.hero.title)}</div><div class="s">${esc(c.hero.sub)}</div>` +
           "</div></section>"
@@ -4905,23 +5392,23 @@ window.workCaseData = {
       // STATEMENT
       (c.statement
         ? '<section class="work-case-stmt">' +
-          '<span class="work-case-mono work-case-stmt-kick">判断 — THE JUDGMENT</span>' +
+          `<span class="work-case-mono work-case-stmt-kick">${english ? "THE JUDGMENT" : "判断 — THE JUDGMENT"}</span>` +
           `<blockquote>${esc(c.statement.quote)}</blockquote>` +
           `<p class="work-case-stmt-sup">${esc(c.statement.support)}</p>` +
           "</section>"
         : "") +
       // SERIES
       (c.series && c.series.length
-        ? '<section class="work-case-series">' + c.series.map((b) => renderSeriesRow(b, counter)).join("") + "</section>"
+        ? '<section class="work-case-series">' + c.series.map(renderSeriesRow).join("") + "</section>"
         : "") +
       // FACTS
       '<section class="work-case-facts">' +
         "<div>" +
-          '<div class="work-case-facts-lab">背景 — CONTEXT</div>' +
+          `<div class="work-case-facts-lab">${english ? "CONTEXT" : "背景 — CONTEXT"}</div>` +
           `<p>${esc(c.context)}</p>` +
         "</div>" +
         "<div>" +
-          '<div class="work-case-facts-lab">落地 — IN MARKET</div>' +
+          `<div class="work-case-facts-lab">${english ? "IN MARKET" : "落地 — IN MARKET"}</div>` +
           `<div class="work-case-data">${renderStats(c.stats)}</div>` +
         "</div>" +
       "</section>" +
@@ -4932,25 +5419,68 @@ window.workCaseData = {
   };
 
   let lastFocus = null;
+  let currentCase = null;
+  const backgroundState = new Map();
 
-  const open = (c) => {
-    render(c);
-    overlay.scrollTop = 0;
-    lastFocus = document.activeElement;
-    document.body.classList.add("work-case-open");
-    overlay.classList.add("is-open");
-    overlay.setAttribute("aria-hidden", "false");
-    closeBtn.focus({ preventScroll: true });
-    playTone("click");
+  const isOpen = () => overlay.classList.contains("is-open");
+  const notifyOverlay = (open) => window.dispatchEvent(new CustomEvent("lucian:work-overlay-change", {
+    detail: { type: "case", open },
+  }));
+  const refreshLanguage = () => {
+    const lang = getLang();
+    closeBtn.setAttribute("aria-label", lang === "en" ? "Close case study" : "关闭案例");
+    overlay.querySelectorAll("[data-case-lang]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.caseLang === lang));
+    });
+    if (!currentCase) return;
+    const scrollTop = overlay.scrollTop;
+    render(lang === "en" ? currentCase.en || currentCase : currentCase);
+    overlay.scrollTop = scrollTop;
   };
 
-  const close = () => {
+  const open = (key, { trigger = document.activeElement } = {}) => {
+    const c = typeof key === "string" ? data[key] : key;
+    if (!c) return false;
+    window.LucianWechatModal?.close?.({ restoreFocus: false });
+    if (window.LucianWorkGallery?.isOpen?.()) window.LucianWorkGallery.close({ restoreFocus: false });
+    if (!isOpen()) {
+      lastFocus = trigger;
+      Array.from(document.body.children).forEach((element) => {
+        if (element === overlay) return;
+        backgroundState.set(element, element.inert);
+        element.inert = true;
+      });
+    }
+    currentCase = c;
+    refreshLanguage();
+    overlay.scrollTop = 0;
+    document.body.classList.add("work-case-open");
+    document.documentElement.classList.add("work-case-open");
+    overlay.classList.add("is-open");
+    overlay.setAttribute("aria-hidden", "false");
+    overlay.inert = false;
+    closeBtn.focus({ preventScroll: true });
+    notifyOverlay(true);
+    playTone("click");
+    return true;
+  };
+
+  const close = ({ restoreFocus = true } = {}) => {
+    if (!isOpen()) return;
     overlay.classList.remove("is-open");
-    overlay.setAttribute("aria-hidden", "true");
     document.body.classList.remove("work-case-open");
-    if (lastFocus && typeof lastFocus.focus === "function") {
+    document.documentElement.classList.remove("work-case-open");
+    backgroundState.forEach((inert, element) => { element.inert = inert; });
+    backgroundState.clear();
+    if (restoreFocus && lastFocus?.isConnected && typeof lastFocus.focus === "function") {
       lastFocus.focus({ preventScroll: true });
     }
+    if (overlay.contains(document.activeElement)) document.activeElement.blur();
+    overlay.inert = true;
+    overlay.setAttribute("aria-hidden", "true");
+    lastFocus = null;
+    currentCase = null;
+    notifyOverlay(false);
   };
 
   closeBtn.addEventListener("click", close);
@@ -4958,8 +5488,33 @@ window.workCaseData = {
     if (e.target === overlay) close();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && overlay.classList.contains("is-open")) close();
+    if (!isOpen()) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      close();
+    } else if (e.key === "Tab") {
+      const focusable = Array.from(overlay.querySelectorAll('button:not([disabled]), a[href], [tabindex="0"]'))
+        .filter((element) => element.getClientRects().length);
+      const first = focusable[0] || closeBtn;
+      const last = focusable[focusable.length - 1] || closeBtn;
+      if (e.shiftKey && (document.activeElement === first || !overlay.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !overlay.contains(document.activeElement))) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }, true);
+  document.addEventListener("focusin", (event) => {
+    if (isOpen() && !overlay.contains(event.target)) closeBtn.focus({ preventScroll: true });
   });
+  overlay.querySelectorAll("[data-case-lang]").forEach((button) => {
+    button.addEventListener("click", () => window.LucianRuntime?.switchLanguage?.(button.dataset.caseLang));
+  });
+  window.addEventListener("lucian:programmatic-section-jump", () => close({ restoreFocus: false }));
+  window.addEventListener("lucian:return-to-entry", () => close({ restoreFocus: false }));
 
   // ---- wire rows that have case data ----
   rows.forEach((row) => {
@@ -4972,16 +5527,18 @@ window.workCaseData = {
       (e) => {
         e.preventDefault();
         e.stopPropagation();
-        open(c);
+        open(c, { trigger: row });
       },
       true
     );
     row.addEventListener("keydown", (e) => {
       if (e.key !== "Enter" && e.key !== " ") return;
       e.preventDefault();
-      open(c);
+      open(c, { trigger: row });
     });
   });
+  window.LucianWorkCase = { open, close, isOpen, refreshLanguage };
+  refreshLanguage();
 })();
 
 
@@ -5156,10 +5713,12 @@ window.workCaseData = {
     writeStoredBoolean(SOUND_STORAGE_KEY, enabled);
 
     if (enabled) {
-      await runtime.getAudioContext().catch(() => null);
-      if (document.body.classList.contains("has-entered")) {
-        await runtime.startBackgroundMusic?.({ fade: true }).catch(() => null);
-      }
+      // Start both gesture-gated APIs before awaiting either (notably on Safari).
+      const audioReady = runtime.getAudioContext().catch(() => null);
+      const musicReady = document.body.classList.contains("has-entered")
+        ? runtime.startBackgroundMusic?.({ fade: true })?.catch(() => null)
+        : null;
+      await Promise.all([audioReady, musicReady]);
       runtime.playUiTone("click");
       return;
     }
@@ -5169,12 +5728,37 @@ window.workCaseData = {
   });
 
   const isFullscreenActive = () => Boolean(document.fullscreenElement);
+  const fullscreenAvailable = typeof document.documentElement.requestFullscreen === "function"
+    && document.fullscreenEnabled !== false;
+  let fullscreenStatusTimer = 0;
+  let fullscreenStatus;
+  const announceFullscreenError = () => {
+    if (!fullscreenStatus) {
+      fullscreenStatus = document.createElement("div");
+      fullscreenStatus.className = "site-control-status";
+      fullscreenStatus.setAttribute("role", "status");
+      document.body.appendChild(fullscreenStatus);
+    }
+    fullscreenStatus.textContent = runtime.getCurrentLang() === "en"
+      ? "Fullscreen is unavailable in this browser. You can keep browsing normally."
+      : "当前浏览器无法开启全屏，可继续正常浏览。";
+    fullscreenStatus.hidden = false;
+    window.clearTimeout(fullscreenStatusTimer);
+    fullscreenStatusTimer = window.setTimeout(() => { fullscreenStatus.hidden = true; }, 4500);
+  };
 
   const updateFullscreenState = () => {
     const active = isFullscreenActive();
     document.body.classList.toggle("is-fullscreen", active);
     fullscreenToggle?.setAttribute("aria-pressed", String(active));
     fullscreenToggle?.setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
+    if (fullscreenToggle && !fullscreenAvailable) {
+      fullscreenToggle.disabled = true;
+      fullscreenToggle.title = runtime.getCurrentLang() === "en"
+        ? "Fullscreen is not supported in this browser"
+        : "当前浏览器不支持全屏";
+      fullscreenToggle.setAttribute("aria-label", fullscreenToggle.title);
+    }
   };
 
   fullscreenToggle?.addEventListener("click", async () => {
@@ -5185,7 +5769,7 @@ window.workCaseData = {
         await document.documentElement.requestFullscreen({ navigationUI: "hide" });
       }
     } catch {
-      // Fullscreen can be blocked by browser policy; keep the UI in the current state.
+      announceFullscreenError();
     } finally {
       updateFullscreenState();
     }
@@ -5193,7 +5777,7 @@ window.workCaseData = {
 
   document.addEventListener("fullscreenchange", updateFullscreenState);
 
-  runtime.setSoundEnabled(readStoredBoolean(SOUND_STORAGE_KEY, true));
+  runtime.setSoundEnabled(readStoredBoolean(SOUND_STORAGE_KEY, false));
   applySoundState();
   updateFullscreenState();
 })();
@@ -5308,6 +5892,9 @@ window.workCaseData = {
   const contactTitle = contactSection?.querySelector(".contact-title");
   const copyItems = document.querySelectorAll(".contact-copy-item");
   const contactForm = document.querySelector("#contact-form");
+  const copyEmailButton = document.querySelector("#contact-copy-email");
+  const emailAddress = document.querySelector("#contact-email-address");
+  const gmailLink = document.querySelector("#contact-gmail-link");
   const wechatTrigger = document.querySelector("#wechat-qr-trigger");
   const wechatModal = document.querySelector("#wechat-qr-modal");
   const wechatBackdrop = document.querySelector("#wechat-qr-backdrop");
@@ -5326,6 +5913,7 @@ window.workCaseData = {
     let titleFlipTimer = 0;
     let titleFlipLoopTimer = 0;
     let programmaticEntryTimer = 0;
+    let pageActive = true;
 
     const setVar = (name, value) => {
       contactSection.style.setProperty(name, value.toFixed(4));
@@ -5356,7 +5944,7 @@ window.workCaseData = {
     };
 
     const titleReadyToFlip = () => {
-      if (!contactTitle || prefersReducedMotion.matches) return false;
+      if (!contactTitle || prefersReducedMotion.matches || document.hidden || !pageActive) return false;
       const vh = Math.max(1, window.innerHeight);
       const rect = contactSection.getBoundingClientRect();
       return rect.top < vh * 0.22 && rect.bottom > vh * 0.42;
@@ -5373,7 +5961,7 @@ window.workCaseData = {
     };
 
     const scheduleTitleFlipLoop = (delay = 0) => {
-      if (!contactTitle || prefersReducedMotion.matches || titleFlipLoopTimer) return;
+      if (!contactTitle || prefersReducedMotion.matches || document.hidden || !pageActive || titleFlipLoopTimer) return;
       titleFlipLoopTimer = window.setTimeout(() => {
         titleFlipLoopTimer = 0;
         if (!titleReadyToFlip()) return;
@@ -5386,6 +5974,10 @@ window.workCaseData = {
       ticking = false;
 
       if (prefersReducedMotion.matches) {
+        stopTitleFlipLoop();
+        window.clearTimeout(titleFlipTimer);
+        titleFlipTimer = 0;
+        contactTitle?.classList.remove("is-flipping");
         setVar("--contact-paper-place", 1);
         setVar("--contact-paper-settle", 1);
         setVar("--contact-form-reveal", 1);
@@ -5415,7 +6007,7 @@ window.workCaseData = {
     };
 
     const requestUpdate = () => {
-      if (ticking) return;
+      if (ticking || !pageActive || document.hidden) return;
       ticking = true;
       window.requestAnimationFrame(update);
     };
@@ -5428,6 +6020,21 @@ window.workCaseData = {
       runProgrammaticEntry();
     });
     prefersReducedMotion.addEventListener?.("change", requestUpdate);
+    const pauseMotion = () => {
+      stopTitleFlipLoop();
+      window.clearTimeout(programmaticEntryTimer);
+      window.clearTimeout(titleFlipTimer);
+      programmaticEntryTimer = 0;
+      titleFlipTimer = 0;
+      contactTitle?.classList.remove("is-flipping");
+      contactSection.classList.remove("is-contact-jump-entering");
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pauseMotion();
+      else requestUpdate();
+    });
+    window.addEventListener("pagehide", () => { pageActive = false; pauseMotion(); });
+    window.addEventListener("pageshow", () => { pageActive = true; requestUpdate(); });
     if ("IntersectionObserver" in window && contactTitle) {
       const titleObserver = new IntersectionObserver((entries) => {
         const entry = entries[0];
@@ -5435,13 +6042,6 @@ window.workCaseData = {
         else stopTitleFlipLoop();
       }, { threshold: 0.18 });
       titleObserver.observe(contactSection);
-      window.addEventListener("pagehide", () => {
-        titleObserver.disconnect();
-        stopTitleFlipLoop();
-        contactSection.classList.remove("is-contact-jump-entering");
-        window.clearTimeout(programmaticEntryTimer);
-        window.clearTimeout(titleFlipTimer);
-      }, { once: true });
     }
   };
 
@@ -5464,15 +6064,15 @@ window.workCaseData = {
     circle.style.setProperty("--letter-count", String(letters.length));
   });
 
-  const showContactToast = () => {
+  let toastTimer = 0;
+  const showContactToast = (message) => {
     const toast = document.getElementById("contact-toast");
     if (!toast) return;
 
-    toast.textContent = getLang() === "zh"
-      ? "\u5df2\u51c6\u5907\u53d1\u9001\u90ae\u4ef6\uff0c\u5e76\u590d\u5236\u5185\u5bb9"
-      : "Email draft ready to send and copied";
+    toast.textContent = message;
     toast.classList.add("is-visible");
-    setTimeout(() => toast.classList.remove("is-visible"), 2400);
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 4000);
   };
 
   const buildGmailComposeUrl = ({ subject = "", body = "" } = {}) => {
@@ -5485,6 +6085,26 @@ window.workCaseData = {
     });
     return `https://mail.google.com/mail/?${params.toString()}`;
   };
+
+  copyEmailButton?.addEventListener("click", async () => {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(contactEmail);
+      showContactToast(getLang() === "zh" ? "邮箱已复制" : "Email address copied");
+    } catch (_) {
+      // Leave the address visible and selected for manual copying.
+      if (emailAddress) {
+        const range = document.createRange();
+        range.selectNodeContents(emailAddress);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+      showContactToast(getLang() === "zh"
+        ? "无法自动复制，请手动复制已选中的邮箱。"
+        : "Could not copy automatically. Please copy the selected address.");
+    }
+  });
 
   copyItems.forEach((item) => {
     let hoverTimer = null;
@@ -5505,9 +6125,7 @@ window.workCaseData = {
     });
   });
 
-  contactForm?.addEventListener("submit", (event) => {
-    event.preventDefault();
-
+  const getDraft = () => {
     const lang = getLang();
     const formData = new FormData(contactForm);
     const name = String(formData.get("name") || "").trim();
@@ -5526,33 +6144,87 @@ window.workCaseData = {
       message,
     ].join("\n");
 
-    navigator.clipboard?.writeText(body).catch(() => null);
-    window.open(buildGmailComposeUrl({ subject, body }), "_blank", "noopener");
+    return { subject, body };
+  };
+
+  contactForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const { subject, body } = getDraft();
+    window.location.href = `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     runtime.playUiTone("click");
-    showContactToast();
+    showContactToast(getLang() === "zh"
+      ? "已请求打开邮件应用，请在应用中确认发送。若未打开，可复制邮箱或使用 Gmail。"
+      : "Requested your email app. Review and send there, or copy the address / use Gmail if it did not open.");
   });
 
+  gmailLink?.addEventListener("click", () => {
+    if (contactForm) gmailLink.href = buildGmailComposeUrl(getDraft());
+  });
+
+  let wechatOpen = false;
+  let wechatReturnFocus = null;
+  let wechatBackground = [];
+  if (wechatModal) {
+    // Keep fixed positioning and inert isolation outside Contact's animated ancestors.
+    document.body.appendChild(wechatModal);
+    wechatModal.inert = true;
+    wechatModal.tabIndex = -1;
+  }
+
+  const closeWechatModal = ({ restoreFocus = true } = {}) => {
+    if (!wechatOpen || !wechatModal) return;
+    wechatOpen = false;
+    wechatBackground.forEach(([element, wasInert]) => { element.inert = wasInert; });
+    wechatBackground = [];
+    document.body.classList.remove("wechat-qr-open");
+    document.documentElement.classList.remove("wechat-qr-open");
+    if (restoreFocus && wechatReturnFocus?.isConnected) wechatReturnFocus.focus({ preventScroll: true });
+    if (wechatModal.contains(document.activeElement)) document.activeElement.blur();
+    wechatModal.classList.remove("is-open");
+    wechatModal.inert = true;
+    wechatModal.setAttribute("aria-hidden", "true");
+    wechatTrigger?.setAttribute("aria-expanded", "false");
+    wechatReturnFocus = null;
+  };
+
   const openWechatModal = () => {
-    if (!wechatModal) return;
+    if (!wechatModal || wechatOpen) return;
+    window.LucianWorkCase?.close?.({ restoreFocus: false });
+    window.LucianWorkGallery?.close?.({ restoreFocus: false, restoreScroll: false });
+    wechatReturnFocus = document.activeElement;
+    wechatOpen = true;
+    wechatModal.inert = false;
     wechatModal.classList.add("is-open");
     wechatModal.setAttribute("aria-hidden", "false");
-    wechatClose?.focus({ preventScroll: true });
+    const qrImage = wechatModal.querySelector("img[data-src]");
+    if (qrImage) {
+      qrImage.src = qrImage.dataset.src;
+      qrImage.removeAttribute("data-src");
+    }
+    wechatTrigger?.setAttribute("aria-expanded", "true");
+    document.body.classList.add("wechat-qr-open");
+    document.documentElement.classList.add("wechat-qr-open");
+    (wechatClose || wechatModal).focus({ preventScroll: true });
+    wechatBackground = Array.from(document.body.children)
+      .filter((element) => element !== wechatModal)
+      .map((element) => [element, element.inert]);
+    wechatBackground.forEach(([element]) => { element.inert = true; });
   };
 
-  const closeWechatModal = () => {
-    if (!wechatModal) return;
-    wechatModal.classList.remove("is-open");
-    wechatModal.setAttribute("aria-hidden", "true");
-    wechatTrigger?.focus({ preventScroll: true });
-  };
-
+  window.LucianWechatModal = { close: closeWechatModal, isOpen: () => wechatOpen };
   wechatTrigger?.addEventListener("click", openWechatModal);
-  wechatClose?.addEventListener("click", closeWechatModal);
-  wechatBackdrop?.addEventListener("click", closeWechatModal);
-
-  window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && wechatModal?.classList.contains("is-open")) {
+  wechatClose?.addEventListener("click", () => closeWechatModal());
+  wechatBackdrop?.addEventListener("click", () => closeWechatModal());
+  wechatModal?.addEventListener("keydown", (event) => {
+    if (!wechatOpen) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
       closeWechatModal();
+    } else if (event.key === "Tab") {
+      // The QR dialog has one action; keep both Tab directions inside it.
+      event.preventDefault();
+      (wechatClose || wechatModal).focus({ preventScroll: true });
     }
   });
 })();
@@ -6057,8 +6729,13 @@ window.workCaseData = {
   };
 
   const resetFlowingMenuText = (row) => {
+    row.classList.remove("is-flowing");
     row.querySelector(".works-flowing-menu")?.remove();
     row.style.removeProperty("--flowing-menu-distance");
+    const title = getRowText(row);
+    const tag = row.querySelector(".works-row-tags")?.textContent?.trim() || "";
+    row.dataset.featuredTitle = title;
+    row.setAttribute("aria-label", [title, tag].filter(Boolean).join(" · "));
   };
 
   const showFlowingMenu = (row, edge) => {
@@ -6096,8 +6773,10 @@ window.workCaseData = {
   };
 
   worksRows.forEach((row) => {
-    row.removeAttribute("role");
+    row.setAttribute("role", "button");
+    row.setAttribute("aria-haspopup", "dialog");
     if (!row.hasAttribute("tabindex")) row.setAttribute("tabindex", "0");
+    resetFlowingMenuText(row);
 
     row.addEventListener("mouseenter", (event) => {
       hideWorksPreview();
@@ -6117,483 +6796,6 @@ window.workCaseData = {
       hideFlowingMenu(row, "bottom");
     });
   });
-})();
-
-
-/* --- scripts/work-infinite-gallery.js --- */
-(() => {
-  const section = document.querySelector("#works-infinite");
-  const canvas = document.querySelector("#works-infinite-canvas");
-  const titleEl = document.querySelector("#works-infinite-title");
-  const descriptionEl = document.querySelector("#works-infinite-description");
-  const indexEl = document.querySelector("#works-infinite-index");
-
-  if (!section || !canvas || !window.THREE) return;
-
-  const categoryKeys = ["oem", "gift"];
-  const categoryLabels = {
-    zh: {
-      oem: "包装设计",
-      gift: "包装设计",
-      brand: "品牌字体",
-      aigc: "AIGC流",
-      "aigc-video": "视频创作",
-    },
-    en: {
-      oem: "Packaging",
-      gift: "Gifting",
-      brand: "Brand Type",
-      aigc: "AIGC Flow",
-      "aigc-video": "Video",
-    },
-  };
-
-  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-  const mod = (value, length) => ((value % length) + length) % length;
-  const lerp = (from, to, amount) => from + (to - from) * amount;
-  const isMobile = () => window.matchMedia("(max-width: 768px)").matches;
-  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  const getLangKey = () => (document.documentElement.lang || "").toLowerCase().startsWith("en") ? "en" : "zh";
-  const getCategoryLabel = (category) => categoryLabels[getLangKey()]?.[category] || categoryLabels.zh[category] || category;
-  const getCategoryDescription = (category) => {
-    const lang = getLangKey();
-    return window.galleryText?.[lang]?.categoryDescriptions?.[category]
-      || window.galleryText?.zh?.categoryDescriptions?.[category]
-      || "";
-  };
-
-  const makeCategoryPools = () => categoryKeys.map((categoryKey, categoryIndex) => ({
-      categoryKey,
-      categoryIndex,
-      items: (window.workGalleryImages?.[categoryKey] || [])
-        .filter((item) => item?.src)
-        .map((item, imageIndex) => ({
-          ...item,
-          categoryKey,
-          categoryIndex,
-          imageIndex,
-        })),
-    })).filter((pool) => pool.items.length);
-
-  const categoryPools = makeCategoryPools();
-  const fallbackItems = categoryPools.flatMap((pool) => pool.items);
-  if (!fallbackItems.length) return;
-
-  const createFallback = () => {
-    section.classList.add("is-fallback");
-    const fallback = document.createElement("div");
-    fallback.className = "works-infinite-fallback";
-    fallbackItems.slice(0, 12).forEach((item) => {
-      const img = document.createElement("img");
-      img.alt = item.title || "";
-      img.loading = "lazy";
-      img.decoding = "async";
-      img.src = item.src;
-      fallback.appendChild(img);
-    });
-    section.querySelector(".works-infinite-stage")?.prepend(fallback);
-  };
-
-  const whitePixel = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
-  whitePixel.needsUpdate = true;
-
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: !isMobile(),
-      powerPreference: "high-performance",
-    });
-  } catch (error) {
-    createFallback();
-    return;
-  }
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 120);
-  camera.position.set(0, 0, 0);
-
-  const loader = new THREE.TextureLoader();
-  const textureCache = new Map();
-
-  const createMaterial = () => new THREE.ShaderMaterial({
-    transparent: true,
-    depthTest: true,
-    depthWrite: false,
-    uniforms: {
-      map: { value: whitePixel },
-      opacity: { value: 0 },
-      time: { value: 0 },
-      wave: { value: 0 },
-      hover: { value: 0 },
-      texelSize: { value: new THREE.Vector2(1, 1) },
-    },
-    vertexShader: `
-      varying vec2 vUv;
-      uniform float time;
-      uniform float wave;
-      uniform float hover;
-
-      void main() {
-        vUv = uv;
-        vec3 p = position;
-        float cloth = sin((p.x * 2.6) + time * 0.85) * 0.05 * wave;
-        float ripple = sin((p.y * 5.2) + time * 2.1) * 0.035 * hover;
-        p.z += cloth + ripple;
-        p.x += sin((p.y + time * 0.22) * 2.0) * 0.055 * wave;
-        p.y += cos((p.x + time * 0.16) * 2.4) * 0.04 * wave;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-      }
-    `,
-    fragmentShader: `
-      varying vec2 vUv;
-      uniform sampler2D map;
-      uniform float opacity;
-      uniform float hover;
-      uniform vec2 texelSize;
-
-      void main() {
-        vec4 sharp = texture2D(map, vUv);
-        vec4 blur = sharp * 0.44;
-        blur += texture2D(map, vUv + vec2(texelSize.x * 2.0, 0.0)) * 0.14;
-        blur += texture2D(map, vUv - vec2(texelSize.x * 2.0, 0.0)) * 0.14;
-        blur += texture2D(map, vUv + vec2(0.0, texelSize.y * 2.0)) * 0.14;
-        blur += texture2D(map, vUv - vec2(0.0, texelSize.y * 2.0)) * 0.14;
-        vec4 color = mix(blur, sharp, 0.82 + hover * 0.18);
-        color.rgb = mix(color.rgb * 0.62, color.rgb, opacity);
-        gl_FragColor = vec4(color.rgb, color.a * opacity);
-      }
-    `,
-  });
-
-  const getTexture = (item, material) => {
-    if (textureCache.has(item.src)) return textureCache.get(item.src);
-
-    const record = { texture: whitePixel, aspect: item.size === "wide" ? 1.52 : 0.92, loaded: false };
-    textureCache.set(item.src, record);
-    loader.load(
-      item.src,
-      (texture) => {
-        if ("colorSpace" in texture && THREE.SRGBColorSpace) texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() || 1);
-        texture.minFilter = THREE.LinearFilter;
-        texture.magFilter = THREE.LinearFilter;
-        texture.generateMipmaps = false;
-        record.texture = texture;
-        record.aspect = texture.image?.width && texture.image?.height
-          ? texture.image.width / texture.image.height
-          : record.aspect;
-        record.loaded = true;
-        if (material) {
-          material.uniforms.map.value = texture;
-          material.uniforms.texelSize.value.set(1 / (texture.image?.width || 1), 1 / (texture.image?.height || 1));
-        }
-      },
-      undefined,
-      () => {
-        textureCache.delete(item.src);
-      }
-    );
-    return record;
-  };
-
-  const poolCount = isMobile() ? 6 : 10;
-  const depthRange = isMobile() ? 34 : 50;
-  const planes = Array.from({ length: poolCount }, (_, slot) => {
-    const material = createMaterial();
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 34, 18), material);
-    mesh.userData = { slot, itemIndex: -1, categoryKey: "", depth: 0, hover: 0 };
-    scene.add(mesh);
-    return mesh;
-  });
-
-  let width = 1;
-  let height = 1;
-  let scrollPosition = 0;
-  let manualOffset = 0;
-  let velocity = 0;
-  let lastTime = performance.now();
-  let lastInteraction = performance.now();
-  let lastPageY = window.scrollY;
-  let activeCategory = "";
-  let isPointerDown = false;
-  let lastPointerY = 0;
-  let pointerDownX = 0;
-  let pointerDownY = 0;
-  let pointerX = 0;
-  let pointerY = 0;
-  let hoverMesh = null;
-  let rafId = 0;
-  const raycaster = new THREE.Raycaster();
-  const pointer = new THREE.Vector2();
-
-  const markInteraction = () => {
-    lastInteraction = performance.now();
-  };
-
-  const resize = () => {
-    const rect = canvas.getBoundingClientRect();
-    width = Math.max(1, Math.floor(rect.width));
-    height = Math.max(1, Math.floor(rect.height));
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, isMobile() ? 1.25 : 1.6);
-    renderer.setPixelRatio(pixelRatio);
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-  };
-
-  const positionFor = (poolIndex, depth) => {
-    const horizontalAngle = (poolIndex * 2.618) % (Math.PI * 2);
-    const verticalAngle = (poolIndex * 1.618 + Math.PI / 3) % (Math.PI * 2);
-    const horizontalRadius = (poolIndex % 3) * 1.2;
-    const verticalRadius = ((poolIndex + 1) % 4) * 0.8;
-    const maxX = isMobile() ? 4.1 : 8;
-    const maxY = isMobile() ? 4.8 : 8;
-    const focus = Math.exp(-Math.pow((depth - 0.22) / 0.2, 2));
-    const scatter = 1 - focus;
-    return {
-      x: ((Math.sin(horizontalAngle) * horizontalRadius * maxX) / 3) * scatter,
-      y: (((Math.cos(verticalAngle) * verticalRadius * maxY) / 4) * scatter) + focus * 0.18,
-      tilt: Math.sin(horizontalAngle * 0.7) * 0.16 * scatter,
-    };
-  };
-
-  const updateCopy = (category) => {
-    if (!category || activeCategory === category) return;
-    activeCategory = category;
-    if (titleEl) titleEl.textContent = getCategoryLabel(category);
-    if (descriptionEl) descriptionEl.textContent = getCategoryDescription(category);
-  };
-
-  const updateIndex = () => {
-    if (!indexEl) return;
-    const sectionProgress = getSectionProgress();
-    const catPos = Math.min(categoryPools.length - 0.0001, sectionProgress * categoryPools.length);
-    const pool = categoryPools[clamp(Math.floor(catPos), 0, categoryPools.length - 1)] || categoryPools[0];
-    const itemCount = pool?.items?.length || 1;
-    const imageIndex = mod(Math.round(scrollPosition), itemCount);
-    indexEl.textContent = `PACKAGING / ${String(imageIndex + 1).padStart(2, "0")}`;
-  };
-
-  const refreshLanguage = () => {
-    if (!activeCategory) {
-      updateCopy(categoryPools[0]?.categoryKey || "oem");
-      return;
-    }
-    if (titleEl) titleEl.textContent = getCategoryLabel(activeCategory);
-    if (descriptionEl) descriptionEl.textContent = getCategoryDescription(activeCategory);
-  };
-
-  const getSectionProgress = () => {
-    const rect = section.getBoundingClientRect();
-    const travel = Math.max(1, rect.height - (window.innerHeight || 1));
-    return clamp(-rect.top / travel, 0, 1);
-  };
-
-  const updateHover = () => {
-    if (!pointerX && !pointerY) return;
-    pointer.x = (pointerX / width) * 2 - 1;
-    pointer.y = -(pointerY / height) * 2 + 1;
-    raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObjects(planes, false);
-    hoverMesh = hits[0]?.object || null;
-  };
-
-  const render = (now) => {
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
-    lastTime = now;
-
-    const idleMs = now - lastInteraction;
-    const autoSpeed = prefersReducedMotion ? 0 : (isMobile() ? 0.16 : 0.24);
-    const auto = idleMs > 3000 ? autoSpeed : 0;
-    const sectionProgress = getSectionProgress();
-    const categoryPosition = Math.min(categoryPools.length - 0.0001, sectionProgress * categoryPools.length);
-    const activePoolIndex = clamp(Math.floor(categoryPosition), 0, categoryPools.length - 1);
-    const activePool = categoryPools[activePoolIndex] || categoryPools[0];
-    const localProgress = categoryPosition - activePoolIndex;
-    const activeItems = activePool.items;
-    manualOffset = mod(manualOffset + (velocity + auto) * dt, activeItems.length);
-    scrollPosition = mod(localProgress * activeItems.length + manualOffset, activeItems.length);
-    velocity *= Math.exp(-dt * 2.7);
-
-    const baseIndex = Math.floor(scrollPosition);
-    const progress = scrollPosition - baseIndex;
-
-    updateHover();
-    planes.forEach((mesh, poolIndex) => {
-      let depthSlot = poolIndex - progress;
-      let itemOffset = poolIndex;
-      if (depthSlot < 0) {
-        depthSlot += poolCount;
-        itemOffset += poolCount;
-      }
-
-      const itemIndex = mod(baseIndex + itemOffset, activeItems.length);
-      const item = activeItems[itemIndex];
-      const depth = clamp(depthSlot / (poolCount - 1), 0, 1);
-      const worldZ = -3.8 - depth * depthRange;
-      const pos = positionFor(poolIndex, depth);
-      const focus = Math.exp(-Math.pow((depth - 0.22) / 0.25, 2));
-      const nearFade = clamp(depth / 0.08, 0, 1);
-      const farFade = clamp((0.88 - depth) / 0.2, 0, 1);
-      const opacity = clamp(focus * nearFade * farFade, 0, 1);
-      const material = mesh.material;
-
-      const itemKey = `${activePool.categoryKey}:${itemIndex}`;
-      if (mesh.userData.itemKey !== itemKey) {
-        const textureRecord = getTexture(item, material);
-        mesh.userData.itemIndex = itemIndex;
-        mesh.userData.itemKey = itemKey;
-        mesh.userData.categoryKey = item.categoryKey;
-        mesh.userData.itemSrc = item.src || "";
-        material.uniforms.map.value = textureRecord.texture;
-        material.uniforms.texelSize.value.set(
-          1 / (textureRecord.texture.image?.width || 1),
-          1 / (textureRecord.texture.image?.height || 1)
-        );
-      }
-
-      const textureRecord = getTexture(item, material);
-      const aspect = textureRecord.aspect || (item.size === "wide" ? 1.52 : 0.92);
-      const baseScale = isMobile() ? 1.95 : 2.25;
-      mesh.position.set(pos.x, pos.y, worldZ);
-      mesh.rotation.set(pos.tilt * 0.18, -pos.tilt * 0.28, pos.tilt * 0.12);
-      mesh.scale.set(baseScale * aspect, baseScale, 1);
-      mesh.userData.depth = depth;
-      mesh.userData.hover = lerp(mesh.userData.hover, hoverMesh === mesh ? 1 : 0, 1 - Math.exp(-dt * 8));
-      material.uniforms.time.value = now * 0.001;
-      material.uniforms.opacity.value = textureRecord.loaded ? opacity : 0;
-      material.uniforms.wave.value = (isMobile() ? 0.42 : 0.62) * (0.3 + Math.abs(velocity) * 0.24);
-      material.uniforms.hover.value = mesh.userData.hover;
-
-    });
-
-    updateCopy(activePool.categoryKey);
-    updateIndex();
-    // Cursor: pointer when hovering a clickable image, grab otherwise
-    const hoverHasCase = hoverMesh && !!caseLookup[hoverMesh.userData.itemSrc];
-    canvas.style.cursor = isPointerDown ? "grabbing" : hoverHasCase ? "pointer" : "grab";
-    renderer.render(scene, camera);
-    rafId = window.requestAnimationFrame(render);
-  };
-
-  const sectionVisibility = () => {
-    const rect = section.getBoundingClientRect();
-    const viewportH = window.innerHeight || 1;
-    const visible = Math.min(rect.bottom, viewportH) - Math.max(rect.top, 0);
-    return clamp(visible / Math.min(viewportH, rect.height || viewportH), 0, 1);
-  };
-
-  const onWheel = (event) => {
-    if (sectionVisibility() < 0.12) return;
-    velocity += clamp(event.deltaY * 0.006, -2.4, 2.4);
-    markInteraction();
-  };
-
-  const onScroll = () => {
-    const currentY = window.scrollY;
-    const delta = currentY - lastPageY;
-    lastPageY = currentY;
-    if (sectionVisibility() < 0.18 || Math.abs(delta) < 0.5) return;
-    velocity += clamp(delta * 0.0034, -1.8, 1.8);
-    markInteraction();
-  };
-
-  const onKeyDown = (event) => {
-    if (sectionVisibility() < 0.45) return;
-    if (!["ArrowDown", "ArrowRight", "PageDown", " ", "ArrowUp", "ArrowLeft", "PageUp"].includes(event.key)) return;
-    const direction = ["ArrowUp", "ArrowLeft", "PageUp"].includes(event.key) ? -1 : 1;
-    velocity += direction * (isMobile() ? 0.9 : 1.25);
-    markInteraction();
-  };
-
-  const onPointerMove = (event) => {
-    const rect = canvas.getBoundingClientRect();
-    pointerX = event.clientX - rect.left;
-    pointerY = event.clientY - rect.top;
-    if (!isPointerDown) return;
-    const delta = lastPointerY - event.clientY;
-    lastPointerY = event.clientY;
-    velocity += clamp(delta * 0.018, -1.4, 1.4);
-    markInteraction();
-  };
-
-  // Build src → caseKey lookup from workCaseData
-  const buildCaseLookup = () => {
-    const map = {};
-    const cd = window.workCaseData || {};
-    Object.entries(cd).forEach(([key, c]) => {
-      if (c.hero?.src) map[c.hero.src] = key;
-      (c.series || []).forEach((block) => {
-        if (block.src) map[block.src] = key;
-        (block.items || []).forEach((it) => { if (it.src) map[it.src] = key; });
-      });
-    });
-    return map;
-  };
-  const caseLookup = buildCaseLookup();
-
-  const handleGalleryClick = () => {
-    if (!hoverMesh) return;
-    const src = hoverMesh.userData.itemSrc;
-    if (!src) return;
-    const caseKey = caseLookup[src];
-    if (!caseKey) return;
-    const [cat, idx] = caseKey.split(":");
-    const row = document.querySelector(`.works-row[data-category="${cat}"][data-project-index="${idx}"]`);
-    if (row) row.click();
-  };
-
-  const onPointerDown = (event) => {
-    isPointerDown = true;
-    lastPointerY = event.clientY;
-    pointerDownX = event.clientX;
-    pointerDownY = event.clientY;
-    canvas.classList.add("is-dragging");
-    canvas.setPointerCapture?.(event.pointerId);
-    markInteraction();
-  };
-
-  const onPointerUp = (event) => {
-    isPointerDown = false;
-    canvas.classList.remove("is-dragging");
-    canvas.releasePointerCapture?.(event.pointerId);
-    // Click = small movement (<8px)
-    const dx = event.clientX - pointerDownX;
-    const dy = event.clientY - pointerDownY;
-    if (Math.hypot(dx, dy) < 8) handleGalleryClick();
-  };
-
-  window.addEventListener("resize", resize);
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("wheel", onWheel, { passive: true });
-  window.addEventListener("keydown", onKeyDown);
-  canvas.addEventListener("pointermove", onPointerMove);
-  canvas.addEventListener("pointerdown", onPointerDown);
-  canvas.addEventListener("pointerup", onPointerUp);
-  canvas.addEventListener("pointercancel", onPointerUp);
-  canvas.addEventListener("pointerleave", () => {
-    hoverMesh = null;
-  });
-
-  window.LucianWorkInfiniteGallery = {
-    refreshLanguage,
-  };
-
-  resize();
-  updateCopy(categoryPools[0].categoryKey);
-  rafId = window.requestAnimationFrame(render);
-
-  window.addEventListener("pagehide", () => {
-    window.cancelAnimationFrame(rafId);
-    renderer.dispose();
-    planes.forEach((mesh) => {
-      mesh.geometry.dispose();
-      mesh.material.dispose();
-    });
-  }, { once: true });
 })();
 
 
@@ -6699,6 +6901,14 @@ window.workCaseData = {
       .map((id) => [id, document.getElementById(id)])
       .filter(([, element]) => Boolean(element))
   );
+  // Keep #works as the public anchor while landing at the first work surface.
+  const worksStart = document.getElementById("works-infinite");
+  if (worksStart) sections.set("works", worksStart);
+  const closeWorksOverlays = () => {
+    window.LucianWechatModal?.close?.({ restoreFocus: false });
+    window.LucianWorkCase?.close?.({ restoreFocus: false });
+    window.LucianWorkGallery?.close?.({ restoreFocus: false, restoreScroll: false });
+  };
 
   let navTransition = null;
   let navTransitionLabel = null;
@@ -6889,7 +7099,7 @@ window.workCaseData = {
     const target = sections.get(id);
     if (!target) return false;
 
-    runtime?.closeWorkGallery?.();
+    closeWorksOverlays();
 
     const top = Math.round(topFor(id));
     document.documentElement.classList.add("nav-jump-instant");
@@ -6923,7 +7133,7 @@ window.workCaseData = {
     pendingHashTarget = "";
     setHashJumpPending(false);
     resetTransitionLayers({ removeNodes: true });
-    runtime?.closeWorkGallery?.();
+    closeWorksOverlays();
     document.documentElement.classList.add("nav-jump-instant");
     applyJumpTop(0);
 
@@ -6953,6 +7163,13 @@ window.workCaseData = {
       source = "section-flow",
       withTransition = false,
     } = options;
+
+    if (source !== "initial-hash") {
+      clearPendingHashTimers();
+      pendingHashTarget = "";
+      setHashJumpPending(false);
+      clearJumpSettleTimers();
+    }
 
     transitionToken += 1;
     clearTransitionTimers();
@@ -6994,9 +7211,11 @@ window.workCaseData = {
 
   const setStageClasses = (active) => {
     const heroActive = active === "hero" || isHeroTopSurfaceActive();
-    const warmActive = ["clients", "contact"].some((id) => intersects(id, 0.58, 0.08));
+    const clients = rect("clients");
+    const headerProbe = Math.max(32, getTopSafeArea() * 0.5);
+    const warmActive = Boolean(clients && clients.top <= headerProbe && clients.bottom >= headerProbe);
     const darkActive = !isHeroTopSurfaceActive()
-      && (["about", "services", "works"].includes(active) || intersects("works-transition", 0.68, 0.08));
+      && (["about", "services", "works", "contact"].includes(active) || intersects("works-transition", 0.68, 0.08));
     document.documentElement.classList.toggle("is-hero-stage", heroActive);
     document.documentElement.classList.toggle("is-warm-stage", warmActive);
     document.documentElement.classList.toggle("is-dark-stage", darkActive && !warmActive);
@@ -7065,6 +7284,7 @@ window.workCaseData = {
   const handlePendingHash = (forcedId = "") => {
     const id = forcedId || pendingHashTarget || readHashTarget();
     if (!id || !sections.has(id)) return;
+    if (forcedId && readHashTarget() !== forcedId) return;
     if (targetIsSettled(id)) {
       pendingHashTarget = "";
       clearHashJumpPendingSoon(360);
@@ -7091,6 +7311,7 @@ window.workCaseData = {
   };
 
   const handleReturnToEntry = () => {
+    closeWorksOverlays();
     clearPendingHashTimers();
     clearJumpSettleTimers();
     pendingHashTarget = "";
@@ -7106,6 +7327,22 @@ window.workCaseData = {
 
   anchors.forEach((anchor) => anchor.addEventListener("click", handleAnchorClick));
 
+  const cancelScrollSettling = () => {
+    if (!document.body.classList.contains("has-entered")) return;
+    clearJumpSettleTimers();
+    clearPendingHashTimers();
+    pendingHashTarget = "";
+    setHashJumpPending(false);
+  };
+  window.addEventListener("wheel", cancelScrollSettling, { passive: true });
+  window.addEventListener("touchstart", cancelScrollSettling, { passive: true });
+  window.addEventListener("lucian:work-overlay-change", (event) => {
+    if (event.detail?.open) cancelScrollSettling();
+  });
+  window.addEventListener("keydown", (event) => {
+    if (["PageUp", "PageDown", "ArrowUp", "ArrowDown", " "].includes(event.key)) cancelScrollSettling();
+  });
+
   window.LucianSectionFlow = {
     jumpToHero,
     jumpToSection,
@@ -7120,6 +7357,8 @@ window.workCaseData = {
   window.addEventListener("resize", refresh, { passive: true });
   window.addEventListener("hashchange", () => {
     const id = readHashTarget();
+    closeWorksOverlays();
+    if (!id) { jumpToHero({ updateHash: false, source: "hashchange" }); return; }
     if (id && sections.has(id)) jumpToSection(id, { updateHash: false, source: "hashchange" });
   });
   window.addEventListener("lucian:site-entered", schedulePendingHash);
@@ -7197,11 +7436,14 @@ window.workCaseData = {
   const dock = document.getElementById("bottom-nav-dock");
   const avatar = document.getElementById("bottom-nav-avatar");
   const directory = document.getElementById("bottom-nav-directory");
+  const menu = document.getElementById("bottom-nav-menu");
   const navItems = Array.from(document.querySelectorAll(".bottom-nav-item"));
 
   const setDockOpen = (open) => {
     if (!dock) return;
+    if (!open && menu?.contains(document.activeElement)) directory?.focus({ preventScroll: true });
     dock.classList.toggle("is-open", open);
+    if (menu) menu.inert = !open;
     directory?.setAttribute("aria-expanded", open ? "true" : "false");
     directory?.setAttribute("aria-label", open ? "Close directory" : "Open directory");
   };
@@ -7235,8 +7477,11 @@ window.workCaseData = {
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") setDockOpen(false);
+    if (event.key !== "Escape" || !dock?.classList.contains("is-open")) return;
+    setDockOpen(false);
   });
+
+  setDockOpen(false);
 
   const refresh = () => flow.refresh?.();
 
@@ -7247,6 +7492,7 @@ window.workCaseData = {
   window.addEventListener("pageshow", refresh);
   refresh();
 })();
+
 
 /* --- scripts/clients-marquee.js --- */
 (() => {
@@ -7264,19 +7510,22 @@ window.workCaseData = {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const speed = Number(root.dataset.speed || 74);
     const hoverSpeed = Number(root.dataset.hoverSpeed || 0);
-    const sourceItems = Array.from(sourceList.children).map((item) => item.cloneNode(true));
     let seqWidth = 0;
     let offset = 0;
     let velocity = 0;
     let lastTimestamp = 0;
     let raf = 0;
     let isHovered = false;
+    let isInView = false;
+    let pageActive = true;
+
+    const shouldAnimate = () => isInView && pageActive && !document.hidden && !prefersReducedMotion.matches;
 
     const buildList = (hidden = true) => {
       const list = document.createElement("ul");
       list.className = "logoloop__list";
       if (hidden) list.setAttribute("aria-hidden", "true");
-      sourceItems.forEach((item) => list.appendChild(item.cloneNode(true)));
+      Array.from(sourceList.children).forEach((item) => list.appendChild(item.cloneNode(true)));
       return list;
     };
 
@@ -7302,15 +7551,17 @@ window.workCaseData = {
     };
 
     const animate = (timestamp) => {
+      raf = 0;
+      if (!shouldAnimate()) { lastTimestamp = 0; return; }
       if (!lastTimestamp) lastTimestamp = timestamp;
-      const delta = Math.max(0, timestamp - lastTimestamp) / 1000;
+      const delta = Math.min(0.05, Math.max(0, timestamp - lastTimestamp) / 1000);
       lastTimestamp = timestamp;
 
       const targetVelocity = isHovered ? hoverSpeed : speed;
       const easing = 1 - Math.exp(-delta / CONFIG.smoothTau);
       velocity += (targetVelocity - velocity) * easing;
 
-      if (seqWidth > 0 && !prefersReducedMotion.matches) {
+      if (seqWidth > 0) {
         offset = ((offset + velocity * delta) % seqWidth + seqWidth) % seqWidth;
         track.style.transform = `translate3d(${-offset}px, 0, 0)`;
       }
@@ -7318,11 +7569,20 @@ window.workCaseData = {
       raf = window.requestAnimationFrame(animate);
     };
 
+    const syncAnimation = () => {
+      if (!shouldAnimate()) {
+        window.cancelAnimationFrame(raf);
+        raf = 0;
+        lastTimestamp = 0;
+      } else if (!raf) {
+        lastTimestamp = 0;
+        raf = window.requestAnimationFrame(animate);
+      }
+    };
+
     const restart = () => {
-      window.cancelAnimationFrame(raf);
-      lastTimestamp = 0;
       updateCopies();
-      raf = window.requestAnimationFrame(animate);
+      syncAnimation();
     };
 
     root.addEventListener("mouseenter", () => {
@@ -7340,7 +7600,26 @@ window.workCaseData = {
       window.addEventListener("resize", restart);
     }
 
-    prefersReducedMotion.addEventListener?.("change", restart);
+    if (window.IntersectionObserver) {
+      const visibilityObserver = new IntersectionObserver((entries) => {
+        isInView = entries.some((entry) => entry.isIntersecting);
+        syncAnimation();
+      });
+      visibilityObserver.observe(root);
+    } else {
+      const checkVisibility = () => {
+        const rect = root.getBoundingClientRect();
+        isInView = rect.bottom > 0 && rect.top < window.innerHeight;
+        syncAnimation();
+      };
+      window.addEventListener("scroll", checkVisibility, { passive: true });
+      window.addEventListener("resize", checkVisibility);
+      checkVisibility();
+    }
+    document.addEventListener("visibilitychange", syncAnimation);
+    window.addEventListener("pagehide", () => { pageActive = false; syncAnimation(); });
+    window.addEventListener("pageshow", () => { pageActive = true; restart(); });
+    prefersReducedMotion.addEventListener?.("change", syncAnimation);
     restart();
   });
 })();
@@ -7448,6 +7727,12 @@ window.workCaseData = {
   let currentProgressValue = 0;
   let currentExit = 0;
   let scrubRaf = null;
+  let renderRaf = null;
+  let pageActive = true;
+  let sectionNearViewport = false;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const connection = navigator.connection;
+  const canUseVideo = () => !reducedMotion.matches && !connection?.saveData;
   let aboutRevealUnits = [];
   let centeredRevealActive = false;
   let centeredRevealArmed = false;
@@ -7490,7 +7775,7 @@ window.workCaseData = {
   };
 
   const ensurePortraitVideoLoaded = () => {
-    if (!video || portraitVideoLoadStarted) return;
+    if (!video || portraitVideoLoadStarted || !canUseVideo()) return;
     const src = video.dataset.src;
     portraitVideoLoadStarted = true;
     if (!src) return;
@@ -7537,7 +7822,7 @@ window.workCaseData = {
   };
 
   const effectiveVideoDuration = () => {
-    if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return 0;
+    if (!canUseVideo() || !video || !Number.isFinite(video.duration) || video.duration <= 0) return 0;
     return Math.min(video.duration, PORTRAIT_SCRUB_SECONDS);
   };
 
@@ -7695,6 +7980,7 @@ window.workCaseData = {
     section.style.setProperty("--portrait-exit", "0.0000");
     setPortraitVideoTarget(scrollTurnProgress);
     renderAboutReveal();
+    syncMotion();
   };
 
   const armCenteredRevealAfterAnchor = () => {
@@ -7748,6 +8034,7 @@ window.workCaseData = {
     smoothedVideoTime = targetVideoTime;
     armCenteredRevealAfterAnchor();
     renderAboutReveal();
+    syncMotion();
   };
 
   const advanceCenteredReveal = (delta, { source = "wheel", allowBeforeArmed = false } = {}) => {
@@ -7785,6 +8072,7 @@ window.workCaseData = {
     targetProgressValue = 0;
     targetExit = 0;
     syncCenteredPortrait();
+    syncMotion();
     lockToCenteredAnchor();
     if (
       direction < 0
@@ -7918,9 +8206,37 @@ window.workCaseData = {
     video.currentTime = nextTime;
   };
 
+  const shouldRunMotion = () => (
+    pageActive
+    && !document.hidden
+    && document.body.classList.contains("has-entered")
+    && (sectionNearViewport || centeredRevealActive || document.body.classList.contains("hero-about-handoff-active"))
+  );
+
+  const stopMotion = () => {
+    if (scrubRaf !== null) cancelAnimationFrame(scrubRaf);
+    if (renderRaf !== null) cancelAnimationFrame(renderRaf);
+    scrubRaf = null;
+    renderRaf = null;
+  };
+
+  const syncMotion = () => {
+    const rect = section.getBoundingClientRect();
+    const vh = window.innerHeight || 1;
+    // Entry temporarily hides About (an all-zero rect is not a nearby section).
+    sectionNearViewport = document.body.classList.contains("has-entered")
+      && rect.width > 0 && rect.height > 0 && rect.top <= vh * 1.1 && rect.bottom >= -vh * 0.1;
+    if (!shouldRunMotion()) {
+      stopMotion();
+      return;
+    }
+    if (renderRaf === null) renderRaf = requestAnimationFrame(renderMotion);
+    if (effectiveVideoDuration() > 0 && scrubRaf === null) scrubRaf = requestAnimationFrame(scrubVideo);
+  };
+
   const scrubVideo = () => {
-    scrubRaf = requestAnimationFrame(scrubVideo);
-    if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
+    scrubRaf = null;
+    if (!shouldRunMotion() || effectiveVideoDuration() <= 0) return;
     // Critically-damped chase — same easing model as the CSS variables.
     // No dead zone, no stepped jumps; the face turn reads as silk.
     smoothedVideoTime += (targetVideoTime - smoothedVideoTime) * 0.16;
@@ -7929,13 +8245,16 @@ window.workCaseData = {
     if (Math.abs(smoothedVideoTime - video.currentTime) > seekThreshold()) {
       commitVideoSeek(smoothedVideoTime);
     }
+    scrubRaf = requestAnimationFrame(scrubVideo);
   };
 
   const renderMotion = () => {
+    renderRaf = null;
+    if (!shouldRunMotion()) return;
     if (centeredRevealActive) {
       if (!isCenteredRevealInRange()) {
         releaseCenteredReveal({ force: true });
-        requestAnimationFrame(renderMotion);
+        syncMotion();
         return;
       }
       targetTextEnter = 0;
@@ -7972,11 +8291,13 @@ window.workCaseData = {
     section.style.setProperty("--portrait-exit", currentExit.toFixed(4));
     renderAboutReveal();
 
-    requestAnimationFrame(renderMotion);
+    if (shouldRunMotion()) renderRaf = requestAnimationFrame(renderMotion);
   };
 
   const update = () => {
     ticking = false;
+    syncMotion();
+    if (!pageActive || document.hidden || !document.body.classList.contains("has-entered")) return;
     if (document.body.classList.contains("hero-about-handoff-active")) return;
     if (centeredRevealActive) {
       lockToCenteredAnchor();
@@ -7984,7 +8305,7 @@ window.workCaseData = {
     }
 
     const rect = section.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 1.25 && rect.bottom > -window.innerHeight * 0.35) {
+    if (sectionNearViewport) {
       ensurePortraitVideoLoaded();
     }
     const scrollable = rect.height - window.innerHeight;
@@ -8041,10 +8362,10 @@ window.workCaseData = {
     video.pause();
     const markVideoReady = () => {
       resetVideoToFirstFrame();
-      section.classList.add("is-portrait-video-ready");
       update();
     };
     video.addEventListener("seeked", () => {
+      if (!shouldRunMotion() || !canUseVideo()) return;
       if (deferredSeekTime === null || !Number.isFinite(deferredSeekTime)) return;
       const nextTime = deferredSeekTime;
       deferredSeekTime = null;
@@ -8056,23 +8377,16 @@ window.workCaseData = {
       markVideoReady();
     }, { once: true });
     video.addEventListener("canplay", () => {
-      section.classList.add("is-portrait-video-ready");
-    }, { once: true });
+      section.classList.toggle("is-portrait-video-ready", canUseVideo());
+      syncMotion();
+    });
+    video.addEventListener("error", () => section.classList.remove("is-portrait-video-ready"));
     if (video.readyState >= 1) markVideoReady();
-    scrubVideo();
   }
 
-  if (video && video.dataset.src && "IntersectionObserver" in window) {
-    const portraitVideoObserver = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      ensurePortraitVideoLoaded();
-      portraitVideoObserver.disconnect();
-    }, { rootMargin: "85% 0px" });
-    portraitVideoObserver.observe(section);
-    window.addEventListener("pagehide", () => {
-      portraitVideoObserver.disconnect();
-    }, { once: true });
-  }
+  const portraitObserver = "IntersectionObserver" in window
+    ? new IntersectionObserver(update, { rootMargin: "10% 0px" }) : null;
+  portraitObserver?.observe(section);
 
   window.LucianAboutMotion = {
     startCenteredReveal: ({ anchorY = sectionTop(), initialEnter = 0.12 } = {}) => {
@@ -8092,6 +8406,7 @@ window.workCaseData = {
       section.style.setProperty("--portrait-enter", currentEnter.toFixed(4));
       section.style.setProperty("--portrait-progress", currentProgressValue.toFixed(4));
       renderAboutReveal();
+      syncMotion();
     },
     refresh: () => {
       window.requestAnimationFrame(() => {
@@ -8112,7 +8427,7 @@ window.workCaseData = {
   };
 
   refreshAboutReveal();
-  renderMotion();
+  renderAboutReveal();
 
   window.addEventListener("scroll", () => {
     if (ticking) return;
@@ -8187,13 +8502,39 @@ window.workCaseData = {
       return;
     }
     releaseCenteredReveal({ force: true });
+    syncMotion();
   });
 
   update();
+  window.addEventListener("resize", update);
+  window.addEventListener("lucian:site-entered", update);
+  window.addEventListener("lucian:hero-about-handoff", update);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopMotion();
+    else update();
+  });
+  const refreshVideoPreference = () => {
+    section.classList.toggle("is-portrait-video-ready", canUseVideo() && video?.readyState >= 2);
+    update();
+  };
+  reducedMotion.addEventListener("change", refreshVideoPreference);
+  connection?.addEventListener?.("change", refreshVideoPreference);
   window.addEventListener("pagehide", () => {
-    if (scrubRaf) cancelAnimationFrame(scrubRaf);
+    pageActive = false;
+    stopMotion();
+    cancelCenteredRevealArm();
+    portraitObserver?.disconnect();
     setCenteredRevealClass(false);
-  }, { once: true });
+  });
+  window.addEventListener("pageshow", () => {
+    pageActive = true;
+    portraitObserver?.observe(section);
+    if (centeredRevealActive) {
+      setCenteredRevealClass(true);
+      armCenteredRevealAfterAnchor();
+    }
+    update();
+  });
 })();
 
 
@@ -8700,8 +9041,9 @@ window.workCaseData = {
   const progressEl = document.getElementById("entry-progress");
   const progressFill = document.getElementById("entry-progress-fill");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const marqueeDuration = Math.max(0, Number.parseInt(marqueeTrack?.dataset.marqueeMs || "3000", 10));
-  const entryDelay = Math.max(600, Number.parseInt(entryScreen.dataset.autoEnterDelay || "2400", 10));
+  const marqueeDuration = Math.max(0, Number.parseInt(marqueeTrack?.dataset.marqueeMs || "1100", 10));
+  const entryDelay = reducedMotion ? 0 : Math.max(0, Number.parseInt(entryScreen.dataset.autoEnterDelay || "900", 10));
+  if (marqueeTrack) marqueeTrack.style.animationDuration = `${marqueeDuration}ms`;
   const marqueeResolvers = [];
 
   let disposed = false;
@@ -8714,7 +9056,7 @@ window.workCaseData = {
   const setProgress = (pct) => {
     const clamped = Math.max(0, Math.min(100, Math.round(pct)));
     if (progressEl) progressEl.textContent = `[${clamped}%]`;
-    if (progressFill) progressFill.style.width = `${clamped}%`;
+    if (progressFill) progressFill.style.transform = `scaleX(${clamped / 100})`;
   };
 
   const completeEntryMarquee = () => {
@@ -8773,6 +9115,12 @@ window.workCaseData = {
     setProgress(0);
     resetEntryMarquee();
 
+    if (!entryDelay) {
+      setProgress(100);
+      signalEntryReady();
+      return;
+    }
+
     const run = ++progressRun;
     const startedAt = performance.now();
 
@@ -8827,8 +9175,14 @@ window.workCaseData = {
     disposed = true;
     cancelProgress();
     window.clearTimeout(entryMarqueeTimer);
-  }, { once: true });
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    disposed = false;
+    if (!document.body.classList.contains("has-entered")) playProgress();
+  });
 })();
+
 
 /* --- scripts/entry-hero-experience.js --- */
 (() => {
@@ -8850,10 +9204,10 @@ window.workCaseData = {
   const reducedMotion = runtime.reducedMotion
     || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const ENTRY_UNFOLD_MS = 940;
-  const ENTRY_CURTAIN_PREPAINT_MS = 160;
-  const ENTRY_CURTAIN_MS = 2000;
-  const ENTRY_CURTAIN_HOLD_MS = 180;
+  const ENTRY_UNFOLD_MS = 180;
+  const ENTRY_CURTAIN_PREPAINT_MS = 60;
+  const ENTRY_CURTAIN_MS = 700;
+  const ENTRY_CURTAIN_HOLD_MS = 80;
 
   const HERO_HANDOFF_RESET = 0.02;
   const HERO_HANDOFF_MS = 1450;
@@ -8865,6 +9219,9 @@ window.workCaseData = {
 
   let entryTransitionLocked = false;
   let entryTransitionReleaseTimer = 0;
+  let entryUnfoldTimer = 0;
+  let entryPrepaintTimer = 0;
+  let entryCurtainTimer = 0;
   let siteEnteredDispatched = false;
   let entryScrollTouchY = 0;
 
@@ -8928,14 +9285,14 @@ window.workCaseData = {
   };
 
   const completeEntryTransition = () => {
-    document.body.classList.remove("is-entering");
+    document.body.classList.remove("is-entering", "is-unfolding", "is-entry-curtain-ready");
     document.body.classList.add("has-entered");
     forceScrollTop();
     requestAnimationFrame(() => {
       forceScrollTop();
       resizeStage();
       resetHeroSequenceState({ resetScroll: false });
-      scheduleEntryTransitionRelease(420);
+      scheduleEntryTransitionRelease(100);
     });
   };
 
@@ -8998,14 +9355,14 @@ window.workCaseData = {
     runtime.setCursorVisible(false);
     document.body.classList.add("is-unfolding");
 
-    window.setTimeout(() => {
+    entryUnfoldTimer = window.setTimeout(() => {
       document.body.classList.remove("is-unfolding");
       document.body.classList.add("is-entry-curtain-ready");
 
-      window.setTimeout(() => {
+      entryPrepaintTimer = window.setTimeout(() => {
         document.body.classList.remove("is-entry-curtain-ready");
         document.body.classList.add("is-entering");
-        window.setTimeout(completeEntryTransition, ENTRY_CURTAIN_MS + ENTRY_CURTAIN_HOLD_MS);
+        entryCurtainTimer = window.setTimeout(completeEntryTransition, ENTRY_CURTAIN_MS + ENTRY_CURTAIN_HOLD_MS);
       }, ENTRY_CURTAIN_PREPAINT_MS);
     }, ENTRY_UNFOLD_MS);
   };
@@ -9524,9 +9881,15 @@ window.workCaseData = {
   };
 
   const handleProgrammaticSectionJump = (event) => {
-    if (event.detail?.targetId !== "hero") return;
+    const targetId = event.detail?.targetId;
+    if (targetId !== "hero" && !DEEP_LINK_TARGETS.has(targetId)) return;
+    // An explicit navigation supersedes the entry/curtain scroll guards.
+    window.clearTimeout(postEntryGuardTimer);
+    postEntryGuardTimer = 0;
+    postEntryGuardUntil = 0;
+    heroWasReadyForHandoff = isHeroReadyForHandoff();
     resetHeroAboutHandoff({ force: true });
-    settleHeroStart({ holdMs: 900 });
+    if (targetId === "hero") settleHeroStart({ holdMs: 900 });
   };
 
   const blockEntryScroll = (event) => {
@@ -9628,8 +9991,17 @@ window.workCaseData = {
   window.addEventListener("resize", updateHeroAboutHandoff);
   window.addEventListener("lucian:programmatic-section-jump", handleProgrammaticSectionJump);
 
-  window.addEventListener("pageshow", () => {
-    if (document.body.classList.contains("has-entered")) return;
+  window.addEventListener("pageshow", (event) => {
+    if (document.body.classList.contains("has-entered")) {
+      // pagehide may cancel the short scroll-release timer after the reveal.
+      if (event.persisted && entryTransitionLocked) releaseEntryTransitionScroll();
+      if (event.persisted) updateHeroAboutHandoff();
+      return;
+    }
+    if (event.persisted && runtime.isEntered()) {
+      completeEntryTransition();
+      return;
+    }
     resetHeroSequenceState({ resetScroll: true });
   });
 
@@ -9649,8 +10021,11 @@ window.workCaseData = {
     attributeFilter: ["class"],
   });
 
-  window.addEventListener("pagehide", () => {
+  window.addEventListener("pagehide", (event) => {
     window.clearTimeout(entryTransitionReleaseTimer);
+    window.clearTimeout(entryUnfoldTimer);
+    window.clearTimeout(entryPrepaintTimer);
+    window.clearTimeout(entryCurtainTimer);
     window.clearTimeout(postEntryGuardTimer);
     window.clearTimeout(heroHandoffTimer);
     window.clearTimeout(heroHandoffReleaseTimer);
@@ -9660,6 +10035,10 @@ window.workCaseData = {
     setHandoffClass(false);
     setReleaseClass(false);
     setReturningClass(false);
+    resetHeroAboutHandoff({ force: true });
+    postEntryGuardUntil = 0;
+    // BFCache keeps this document alive: retain input listeners for Back/Forward.
+    if (event.persisted) return;
     window.removeEventListener("wheel", rememberHeroWheelDirection, { capture: true });
     window.removeEventListener("touchstart", rememberHeroTouchStart, { capture: true });
     window.removeEventListener("touchmove", rememberHeroTouchDirection, { capture: true });
@@ -9667,6 +10046,6 @@ window.workCaseData = {
     window.removeEventListener("scroll", onHeroScroll);
     window.removeEventListener("resize", updateHeroAboutHandoff);
     window.removeEventListener("lucian:programmatic-section-jump", handleProgrammaticSectionJump);
-  }, { once: true });
+  });
 })();
 

@@ -181,7 +181,7 @@ html[lang="zh-CN"] .about-heading {
   letter-spacing: 0;
   font-weight: 400;
   max-width: none;
-  word-break: keep-all;
+  word-break: normal;
 }
 
 .about-role {
@@ -200,7 +200,7 @@ html[lang="zh-CN"] .about-heading {
   line-height: 0.98;
   letter-spacing: 0;
   white-space: nowrap;
-  word-break: keep-all;
+  word-break: normal;
   pointer-events: auto;
   opacity: max(0, min(1, calc(var(--portrait-text-enter) * 2.4 - 0.28)));
   transform:
@@ -296,7 +296,7 @@ html[lang="zh-CN"] .about-heading {
   font-size: clamp(1rem, 1.14vw, 1.14rem);
   line-height: 1.78;
   letter-spacing: 0.005em;
-  text-align: justify;
+  text-align: left;
   text-align-last: left;
   text-wrap: pretty;
 }
@@ -308,7 +308,7 @@ html[lang="zh-CN"] .about-heading {
   font-size: 0.92rem;
   line-height: 1.78;
   letter-spacing: 0.015em;
-  text-align: justify;
+  text-align: left;
   text-align-last: left;
   text-wrap: pretty;
 }
@@ -320,8 +320,8 @@ html[lang="zh-CN"] .about-lead {
   line-height: 1.9;
   letter-spacing: 0.035em;
   max-width: 100%;
-  word-break: keep-all;
-  text-align: justify;
+  word-break: normal;
+  text-align: left;
   text-align-last: left;
 }
 
@@ -332,8 +332,8 @@ html[lang="zh-CN"] .about-detail {
   line-height: 1.92;
   letter-spacing: 0.03em;
   max-width: 100%;
-  word-break: keep-all;
-  text-align: justify;
+  word-break: normal;
+  text-align: left;
   text-align-last: left;
 }
 

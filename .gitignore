@@ -18,3 +18,5 @@ models/nexus_studios-candle-111.glb
 images/works/aigc/
 
 node_modules/
+.vercel
+.env*

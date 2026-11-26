@@ -6,8 +6,9 @@
   const progressEl = document.getElementById("entry-progress");
   const progressFill = document.getElementById("entry-progress-fill");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const marqueeDuration = Math.max(0, Number.parseInt(marqueeTrack?.dataset.marqueeMs || "3000", 10));
-  const entryDelay = Math.max(600, Number.parseInt(entryScreen.dataset.autoEnterDelay || "2400", 10));
+  const marqueeDuration = Math.max(0, Number.parseInt(marqueeTrack?.dataset.marqueeMs || "1100", 10));
+  const entryDelay = reducedMotion ? 0 : Math.max(0, Number.parseInt(entryScreen.dataset.autoEnterDelay || "900", 10));
+  if (marqueeTrack) marqueeTrack.style.animationDuration = `${marqueeDuration}ms`;
   const marqueeResolvers = [];
 
   let disposed = false;
@@ -20,7 +21,7 @@
   const setProgress = (pct) => {
     const clamped = Math.max(0, Math.min(100, Math.round(pct)));
     if (progressEl) progressEl.textContent = `[${clamped}%]`;
-    if (progressFill) progressFill.style.width = `${clamped}%`;
+    if (progressFill) progressFill.style.transform = `scaleX(${clamped / 100})`;
   };
 
   const completeEntryMarquee = () => {
@@ -79,6 +80,12 @@
     setProgress(0);
     resetEntryMarquee();
 
+    if (!entryDelay) {
+      setProgress(100);
+      signalEntryReady();
+      return;
+    }
+
     const run = ++progressRun;
     const startedAt = performance.now();
 
@@ -133,5 +140,10 @@
     disposed = true;
     cancelProgress();
     window.clearTimeout(entryMarqueeTimer);
-  }, { once: true });
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    disposed = false;
+    if (!document.body.classList.contains("has-entered")) playProgress();
+  });
 })();

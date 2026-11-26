@@ -5,11 +5,14 @@
   const dock = document.getElementById("bottom-nav-dock");
   const avatar = document.getElementById("bottom-nav-avatar");
   const directory = document.getElementById("bottom-nav-directory");
+  const menu = document.getElementById("bottom-nav-menu");
   const navItems = Array.from(document.querySelectorAll(".bottom-nav-item"));
 
   const setDockOpen = (open) => {
     if (!dock) return;
+    if (!open && menu?.contains(document.activeElement)) directory?.focus({ preventScroll: true });
     dock.classList.toggle("is-open", open);
+    if (menu) menu.inert = !open;
     directory?.setAttribute("aria-expanded", open ? "true" : "false");
     directory?.setAttribute("aria-label", open ? "Close directory" : "Open directory");
   };
@@ -43,8 +46,11 @@
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") setDockOpen(false);
+    if (event.key !== "Escape" || !dock?.classList.contains("is-open")) return;
+    setDockOpen(false);
   });
+
+  setDockOpen(false);
 
   const refresh = () => flow.refresh?.();
 

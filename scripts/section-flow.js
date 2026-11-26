@@ -10,6 +10,14 @@
       .map((id) => [id, document.getElementById(id)])
       .filter(([, element]) => Boolean(element))
   );
+  // Keep #works as the public anchor while landing at the first work surface.
+  const worksStart = document.getElementById("works-infinite");
+  if (worksStart) sections.set("works", worksStart);
+  const closeWorksOverlays = () => {
+    window.LucianWechatModal?.close?.({ restoreFocus: false });
+    window.LucianWorkCase?.close?.({ restoreFocus: false });
+    window.LucianWorkGallery?.close?.({ restoreFocus: false, restoreScroll: false });
+  };
 
   let navTransition = null;
   let navTransitionLabel = null;
@@ -200,7 +208,7 @@
     const target = sections.get(id);
     if (!target) return false;
 
-    runtime?.closeWorkGallery?.();
+    closeWorksOverlays();
 
     const top = Math.round(topFor(id));
     document.documentElement.classList.add("nav-jump-instant");
@@ -234,7 +242,7 @@
     pendingHashTarget = "";
     setHashJumpPending(false);
     resetTransitionLayers({ removeNodes: true });
-    runtime?.closeWorkGallery?.();
+    closeWorksOverlays();
     document.documentElement.classList.add("nav-jump-instant");
     applyJumpTop(0);
 
@@ -264,6 +272,13 @@
       source = "section-flow",
       withTransition = false,
     } = options;
+
+    if (source !== "initial-hash") {
+      clearPendingHashTimers();
+      pendingHashTarget = "";
+      setHashJumpPending(false);
+      clearJumpSettleTimers();
+    }
 
     transitionToken += 1;
     clearTransitionTimers();
@@ -305,9 +320,11 @@
 
   const setStageClasses = (active) => {
     const heroActive = active === "hero" || isHeroTopSurfaceActive();
-    const warmActive = ["clients", "contact"].some((id) => intersects(id, 0.58, 0.08));
+    const clients = rect("clients");
+    const headerProbe = Math.max(32, getTopSafeArea() * 0.5);
+    const warmActive = Boolean(clients && clients.top <= headerProbe && clients.bottom >= headerProbe);
     const darkActive = !isHeroTopSurfaceActive()
-      && (["about", "services", "works"].includes(active) || intersects("works-transition", 0.68, 0.08));
+      && (["about", "services", "works", "contact"].includes(active) || intersects("works-transition", 0.68, 0.08));
     document.documentElement.classList.toggle("is-hero-stage", heroActive);
     document.documentElement.classList.toggle("is-warm-stage", warmActive);
     document.documentElement.classList.toggle("is-dark-stage", darkActive && !warmActive);
@@ -376,6 +393,7 @@
   const handlePendingHash = (forcedId = "") => {
     const id = forcedId || pendingHashTarget || readHashTarget();
     if (!id || !sections.has(id)) return;
+    if (forcedId && readHashTarget() !== forcedId) return;
     if (targetIsSettled(id)) {
       pendingHashTarget = "";
       clearHashJumpPendingSoon(360);
@@ -402,6 +420,7 @@
   };
 
   const handleReturnToEntry = () => {
+    closeWorksOverlays();
     clearPendingHashTimers();
     clearJumpSettleTimers();
     pendingHashTarget = "";
@@ -417,6 +436,22 @@
 
   anchors.forEach((anchor) => anchor.addEventListener("click", handleAnchorClick));
 
+  const cancelScrollSettling = () => {
+    if (!document.body.classList.contains("has-entered")) return;
+    clearJumpSettleTimers();
+    clearPendingHashTimers();
+    pendingHashTarget = "";
+    setHashJumpPending(false);
+  };
+  window.addEventListener("wheel", cancelScrollSettling, { passive: true });
+  window.addEventListener("touchstart", cancelScrollSettling, { passive: true });
+  window.addEventListener("lucian:work-overlay-change", (event) => {
+    if (event.detail?.open) cancelScrollSettling();
+  });
+  window.addEventListener("keydown", (event) => {
+    if (["PageUp", "PageDown", "ArrowUp", "ArrowDown", " "].includes(event.key)) cancelScrollSettling();
+  });
+
   window.LucianSectionFlow = {
     jumpToHero,
     jumpToSection,
@@ -431,6 +466,8 @@
   window.addEventListener("resize", refresh, { passive: true });
   window.addEventListener("hashchange", () => {
     const id = readHashTarget();
+    closeWorksOverlays();
+    if (!id) { jumpToHero({ updateHash: false, source: "hashchange" }); return; }
     if (id && sections.has(id)) jumpToSection(id, { updateHash: false, source: "hashchange" });
   });
   window.addEventListener("lucian:site-entered", schedulePendingHash);

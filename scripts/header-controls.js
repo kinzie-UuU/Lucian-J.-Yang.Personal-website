@@ -45,10 +45,12 @@
     writeStoredBoolean(SOUND_STORAGE_KEY, enabled);
 
     if (enabled) {
-      await runtime.getAudioContext().catch(() => null);
-      if (document.body.classList.contains("has-entered")) {
-        await runtime.startBackgroundMusic?.({ fade: true }).catch(() => null);
-      }
+      // Start both gesture-gated APIs before awaiting either (notably on Safari).
+      const audioReady = runtime.getAudioContext().catch(() => null);
+      const musicReady = document.body.classList.contains("has-entered")
+        ? runtime.startBackgroundMusic?.({ fade: true })?.catch(() => null)
+        : null;
+      await Promise.all([audioReady, musicReady]);
       runtime.playUiTone("click");
       return;
     }
@@ -58,12 +60,37 @@
   });
 
   const isFullscreenActive = () => Boolean(document.fullscreenElement);
+  const fullscreenAvailable = typeof document.documentElement.requestFullscreen === "function"
+    && document.fullscreenEnabled !== false;
+  let fullscreenStatusTimer = 0;
+  let fullscreenStatus;
+  const announceFullscreenError = () => {
+    if (!fullscreenStatus) {
+      fullscreenStatus = document.createElement("div");
+      fullscreenStatus.className = "site-control-status";
+      fullscreenStatus.setAttribute("role", "status");
+      document.body.appendChild(fullscreenStatus);
+    }
+    fullscreenStatus.textContent = runtime.getCurrentLang() === "en"
+      ? "Fullscreen is unavailable in this browser. You can keep browsing normally."
+      : "当前浏览器无法开启全屏，可继续正常浏览。";
+    fullscreenStatus.hidden = false;
+    window.clearTimeout(fullscreenStatusTimer);
+    fullscreenStatusTimer = window.setTimeout(() => { fullscreenStatus.hidden = true; }, 4500);
+  };
 
   const updateFullscreenState = () => {
     const active = isFullscreenActive();
     document.body.classList.toggle("is-fullscreen", active);
     fullscreenToggle?.setAttribute("aria-pressed", String(active));
     fullscreenToggle?.setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
+    if (fullscreenToggle && !fullscreenAvailable) {
+      fullscreenToggle.disabled = true;
+      fullscreenToggle.title = runtime.getCurrentLang() === "en"
+        ? "Fullscreen is not supported in this browser"
+        : "当前浏览器不支持全屏";
+      fullscreenToggle.setAttribute("aria-label", fullscreenToggle.title);
+    }
   };
 
   fullscreenToggle?.addEventListener("click", async () => {
@@ -74,7 +101,7 @@
         await document.documentElement.requestFullscreen({ navigationUI: "hide" });
       }
     } catch {
-      // Fullscreen can be blocked by browser policy; keep the UI in the current state.
+      announceFullscreenError();
     } finally {
       updateFullscreenState();
     }
@@ -82,7 +109,7 @@
 
   document.addEventListener("fullscreenchange", updateFullscreenState);
 
-  runtime.setSoundEnabled(readStoredBoolean(SOUND_STORAGE_KEY, true));
+  runtime.setSoundEnabled(readStoredBoolean(SOUND_STORAGE_KEY, false));
   applySoundState();
   updateFullscreenState();
 })();

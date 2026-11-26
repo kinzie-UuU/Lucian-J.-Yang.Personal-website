@@ -69,7 +69,7 @@ html.is-warm-stage {
   grid-template-columns: minmax(360px, 0.92fr) minmax(620px, 1.08fr);
   gap: clamp(34px, 5vw, 92px);
   align-items: center;
-  padding: clamp(82px, 10svh, 132px) clamp(28px, 7vw, 116px) clamp(94px, 11svh, 148px);
+  padding: clamp(96px, 11svh, 136px) clamp(28px, 7vw, 116px) clamp(94px, 11svh, 148px);
   opacity: 1;
   transform: none;
   filter: none;
@@ -186,6 +186,7 @@ html[lang="en"] .services-overview-title {
   opacity: 0.72;
   transform: translate3d(0, calc((1 - var(--services-card-progress)) * 18px), 0);
   transition:
+    flex-grow 680ms cubic-bezier(0.22, 1, 0.36, 1),
     flex-basis 680ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 280ms ease,
     border-color 280ms ease,
@@ -313,7 +314,7 @@ html[lang="en"] .services-accordion-title {
 
 .services-accordion-item.is-active,
 .services-accordion-item[aria-expanded="true"] {
-  flex-basis: clamp(360px, 34vw, 540px);
+  flex: 1 1 0;
   border-color: rgba(247, 241, 228, 0.36);
   opacity: 1;
   transform: translate3d(0, 0, 0);
@@ -369,7 +370,7 @@ html[lang="en"] .service-text-title {
   line-height: 1.86;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1200px) {
   .services-section {
     min-height: auto;
   }
@@ -378,7 +379,7 @@ html[lang="en"] .service-text-title {
     grid-template-columns: 1fr;
     align-content: center;
     gap: clamp(24px, 4svh, 38px);
-    padding: clamp(72px, 10svh, 102px) 22px clamp(104px, 13svh, 138px);
+    padding: clamp(92px, 12svh, 118px) 22px clamp(104px, 13svh, 138px);
   }
 
   .services-overview {
@@ -396,8 +397,9 @@ html[lang="en"] .service-text-title {
   }
 
   .services-overview-title {
-    max-width: 8ch;
-    font-size: clamp(2.8rem, 13vw, 4.8rem);
+    max-width: 12ch;
+    text-wrap: balance;
+    font-size: clamp(2.4rem, 10.5vw, 4.4rem);
   }
 
   html[lang="en"] .services-overview-title {
@@ -430,7 +432,7 @@ html[lang="en"] .service-text-title {
 
   .services-accordion-item.is-active,
   .services-accordion-item[aria-expanded="true"] {
-    flex-basis: min(68vw, 300px);
+    flex: 0 0 min(68vw, 300px);
   }
 
   .services-accordion-content {
@@ -474,6 +476,11 @@ html[lang="en"] .service-text-title {
   .services-accordion-item {
     height: min(58svh, 420px);
     transform: none;
+    transition: none;
+  }
+
+  .services-accordion-label,
+  .services-accordion-content {
     transition: none;
   }
 

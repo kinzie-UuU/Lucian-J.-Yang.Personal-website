@@ -16,6 +16,8 @@ window.initLanguageRuntime = ({
     window.rebuildServicesStoryText?.();
     onChange?.(currentLang);
     window.LucianWorkGallery?.refreshLanguage?.();
+    window.LucianWorkCarousel?.refreshLanguage?.();
+    window.LucianWorkCase?.refreshLanguage?.();
     window.LucianWorkInfiniteGallery?.refreshLanguage?.();
     window.LucianWorkCategoryShowcase?.refreshLanguage?.();
   };

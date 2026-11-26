@@ -14,6 +14,7 @@ Clients provides credibility content through a selected-client marquee and a tit
 ## Runtime Contracts
 
 - Uses reduced-motion media query.
+- Animation frames run only while the marquee intersects the viewport, the page is visible, and reduced motion is off. Resume resets the timestamp so returning to the page does not jump.
 - Uses `window.LucianRuntime` where available for interaction feedback.
 - Should refresh or restart animation on resize when needed.
 

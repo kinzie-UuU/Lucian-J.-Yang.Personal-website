@@ -7,6 +7,9 @@
   const contactTitle = contactSection?.querySelector(".contact-title");
   const copyItems = document.querySelectorAll(".contact-copy-item");
   const contactForm = document.querySelector("#contact-form");
+  const copyEmailButton = document.querySelector("#contact-copy-email");
+  const emailAddress = document.querySelector("#contact-email-address");
+  const gmailLink = document.querySelector("#contact-gmail-link");
   const wechatTrigger = document.querySelector("#wechat-qr-trigger");
   const wechatModal = document.querySelector("#wechat-qr-modal");
   const wechatBackdrop = document.querySelector("#wechat-qr-backdrop");
@@ -25,6 +28,7 @@
     let titleFlipTimer = 0;
     let titleFlipLoopTimer = 0;
     let programmaticEntryTimer = 0;
+    let pageActive = true;
 
     const setVar = (name, value) => {
       contactSection.style.setProperty(name, value.toFixed(4));
@@ -55,7 +59,7 @@
     };
 
     const titleReadyToFlip = () => {
-      if (!contactTitle || prefersReducedMotion.matches) return false;
+      if (!contactTitle || prefersReducedMotion.matches || document.hidden || !pageActive) return false;
       const vh = Math.max(1, window.innerHeight);
       const rect = contactSection.getBoundingClientRect();
       return rect.top < vh * 0.22 && rect.bottom > vh * 0.42;
@@ -72,7 +76,7 @@
     };
 
     const scheduleTitleFlipLoop = (delay = 0) => {
-      if (!contactTitle || prefersReducedMotion.matches || titleFlipLoopTimer) return;
+      if (!contactTitle || prefersReducedMotion.matches || document.hidden || !pageActive || titleFlipLoopTimer) return;
       titleFlipLoopTimer = window.setTimeout(() => {
         titleFlipLoopTimer = 0;
         if (!titleReadyToFlip()) return;
@@ -85,6 +89,10 @@
       ticking = false;
 
       if (prefersReducedMotion.matches) {
+        stopTitleFlipLoop();
+        window.clearTimeout(titleFlipTimer);
+        titleFlipTimer = 0;
+        contactTitle?.classList.remove("is-flipping");
         setVar("--contact-paper-place", 1);
         setVar("--contact-paper-settle", 1);
         setVar("--contact-form-reveal", 1);
@@ -114,7 +122,7 @@
     };
 
     const requestUpdate = () => {
-      if (ticking) return;
+      if (ticking || !pageActive || document.hidden) return;
       ticking = true;
       window.requestAnimationFrame(update);
     };
@@ -127,6 +135,21 @@
       runProgrammaticEntry();
     });
     prefersReducedMotion.addEventListener?.("change", requestUpdate);
+    const pauseMotion = () => {
+      stopTitleFlipLoop();
+      window.clearTimeout(programmaticEntryTimer);
+      window.clearTimeout(titleFlipTimer);
+      programmaticEntryTimer = 0;
+      titleFlipTimer = 0;
+      contactTitle?.classList.remove("is-flipping");
+      contactSection.classList.remove("is-contact-jump-entering");
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pauseMotion();
+      else requestUpdate();
+    });
+    window.addEventListener("pagehide", () => { pageActive = false; pauseMotion(); });
+    window.addEventListener("pageshow", () => { pageActive = true; requestUpdate(); });
     if ("IntersectionObserver" in window && contactTitle) {
       const titleObserver = new IntersectionObserver((entries) => {
         const entry = entries[0];
@@ -134,13 +157,6 @@
         else stopTitleFlipLoop();
       }, { threshold: 0.18 });
       titleObserver.observe(contactSection);
-      window.addEventListener("pagehide", () => {
-        titleObserver.disconnect();
-        stopTitleFlipLoop();
-        contactSection.classList.remove("is-contact-jump-entering");
-        window.clearTimeout(programmaticEntryTimer);
-        window.clearTimeout(titleFlipTimer);
-      }, { once: true });
     }
   };
 
@@ -163,15 +179,15 @@
     circle.style.setProperty("--letter-count", String(letters.length));
   });
 
-  const showContactToast = () => {
+  let toastTimer = 0;
+  const showContactToast = (message) => {
     const toast = document.getElementById("contact-toast");
     if (!toast) return;
 
-    toast.textContent = getLang() === "zh"
-      ? "\u5df2\u51c6\u5907\u53d1\u9001\u90ae\u4ef6\uff0c\u5e76\u590d\u5236\u5185\u5bb9"
-      : "Email draft ready to send and copied";
+    toast.textContent = message;
     toast.classList.add("is-visible");
-    setTimeout(() => toast.classList.remove("is-visible"), 2400);
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 4000);
   };
 
   const buildGmailComposeUrl = ({ subject = "", body = "" } = {}) => {
@@ -184,6 +200,26 @@
     });
     return `https://mail.google.com/mail/?${params.toString()}`;
   };
+
+  copyEmailButton?.addEventListener("click", async () => {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(contactEmail);
+      showContactToast(getLang() === "zh" ? "邮箱已复制" : "Email address copied");
+    } catch (_) {
+      // Leave the address visible and selected for manual copying.
+      if (emailAddress) {
+        const range = document.createRange();
+        range.selectNodeContents(emailAddress);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+      showContactToast(getLang() === "zh"
+        ? "无法自动复制，请手动复制已选中的邮箱。"
+        : "Could not copy automatically. Please copy the selected address.");
+    }
+  });
 
   copyItems.forEach((item) => {
     let hoverTimer = null;
@@ -204,9 +240,7 @@
     });
   });
 
-  contactForm?.addEventListener("submit", (event) => {
-    event.preventDefault();
-
+  const getDraft = () => {
     const lang = getLang();
     const formData = new FormData(contactForm);
     const name = String(formData.get("name") || "").trim();
@@ -225,33 +259,87 @@
       message,
     ].join("\n");
 
-    navigator.clipboard?.writeText(body).catch(() => null);
-    window.open(buildGmailComposeUrl({ subject, body }), "_blank", "noopener");
+    return { subject, body };
+  };
+
+  contactForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const { subject, body } = getDraft();
+    window.location.href = `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     runtime.playUiTone("click");
-    showContactToast();
+    showContactToast(getLang() === "zh"
+      ? "已请求打开邮件应用，请在应用中确认发送。若未打开，可复制邮箱或使用 Gmail。"
+      : "Requested your email app. Review and send there, or copy the address / use Gmail if it did not open.");
   });
 
+  gmailLink?.addEventListener("click", () => {
+    if (contactForm) gmailLink.href = buildGmailComposeUrl(getDraft());
+  });
+
+  let wechatOpen = false;
+  let wechatReturnFocus = null;
+  let wechatBackground = [];
+  if (wechatModal) {
+    // Keep fixed positioning and inert isolation outside Contact's animated ancestors.
+    document.body.appendChild(wechatModal);
+    wechatModal.inert = true;
+    wechatModal.tabIndex = -1;
+  }
+
+  const closeWechatModal = ({ restoreFocus = true } = {}) => {
+    if (!wechatOpen || !wechatModal) return;
+    wechatOpen = false;
+    wechatBackground.forEach(([element, wasInert]) => { element.inert = wasInert; });
+    wechatBackground = [];
+    document.body.classList.remove("wechat-qr-open");
+    document.documentElement.classList.remove("wechat-qr-open");
+    if (restoreFocus && wechatReturnFocus?.isConnected) wechatReturnFocus.focus({ preventScroll: true });
+    if (wechatModal.contains(document.activeElement)) document.activeElement.blur();
+    wechatModal.classList.remove("is-open");
+    wechatModal.inert = true;
+    wechatModal.setAttribute("aria-hidden", "true");
+    wechatTrigger?.setAttribute("aria-expanded", "false");
+    wechatReturnFocus = null;
+  };
+
   const openWechatModal = () => {
-    if (!wechatModal) return;
+    if (!wechatModal || wechatOpen) return;
+    window.LucianWorkCase?.close?.({ restoreFocus: false });
+    window.LucianWorkGallery?.close?.({ restoreFocus: false, restoreScroll: false });
+    wechatReturnFocus = document.activeElement;
+    wechatOpen = true;
+    wechatModal.inert = false;
     wechatModal.classList.add("is-open");
     wechatModal.setAttribute("aria-hidden", "false");
-    wechatClose?.focus({ preventScroll: true });
+    const qrImage = wechatModal.querySelector("img[data-src]");
+    if (qrImage) {
+      qrImage.src = qrImage.dataset.src;
+      qrImage.removeAttribute("data-src");
+    }
+    wechatTrigger?.setAttribute("aria-expanded", "true");
+    document.body.classList.add("wechat-qr-open");
+    document.documentElement.classList.add("wechat-qr-open");
+    (wechatClose || wechatModal).focus({ preventScroll: true });
+    wechatBackground = Array.from(document.body.children)
+      .filter((element) => element !== wechatModal)
+      .map((element) => [element, element.inert]);
+    wechatBackground.forEach(([element]) => { element.inert = true; });
   };
 
-  const closeWechatModal = () => {
-    if (!wechatModal) return;
-    wechatModal.classList.remove("is-open");
-    wechatModal.setAttribute("aria-hidden", "true");
-    wechatTrigger?.focus({ preventScroll: true });
-  };
-
+  window.LucianWechatModal = { close: closeWechatModal, isOpen: () => wechatOpen };
   wechatTrigger?.addEventListener("click", openWechatModal);
-  wechatClose?.addEventListener("click", closeWechatModal);
-  wechatBackdrop?.addEventListener("click", closeWechatModal);
-
-  window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && wechatModal?.classList.contains("is-open")) {
+  wechatClose?.addEventListener("click", () => closeWechatModal());
+  wechatBackdrop?.addEventListener("click", () => closeWechatModal());
+  wechatModal?.addEventListener("keydown", (event) => {
+    if (!wechatOpen) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
       closeWechatModal();
+    } else if (event.key === "Tab") {
+      // The QR dialog has one action; keep both Tab directions inside it.
+      event.preventDefault();
+      (wechatClose || wechatModal).focus({ preventScroll: true });
     }
   });
 })();

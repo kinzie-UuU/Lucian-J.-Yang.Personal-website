@@ -17,10 +17,10 @@
   const reducedMotion = runtime.reducedMotion
     || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const ENTRY_UNFOLD_MS = 940;
-  const ENTRY_CURTAIN_PREPAINT_MS = 160;
-  const ENTRY_CURTAIN_MS = 2000;
-  const ENTRY_CURTAIN_HOLD_MS = 180;
+  const ENTRY_UNFOLD_MS = 180;
+  const ENTRY_CURTAIN_PREPAINT_MS = 60;
+  const ENTRY_CURTAIN_MS = 700;
+  const ENTRY_CURTAIN_HOLD_MS = 80;
 
   const HERO_HANDOFF_RESET = 0.02;
   const HERO_HANDOFF_MS = 1450;
@@ -32,6 +32,9 @@
 
   let entryTransitionLocked = false;
   let entryTransitionReleaseTimer = 0;
+  let entryUnfoldTimer = 0;
+  let entryPrepaintTimer = 0;
+  let entryCurtainTimer = 0;
   let siteEnteredDispatched = false;
   let entryScrollTouchY = 0;
 
@@ -95,14 +98,14 @@
   };
 
   const completeEntryTransition = () => {
-    document.body.classList.remove("is-entering");
+    document.body.classList.remove("is-entering", "is-unfolding", "is-entry-curtain-ready");
     document.body.classList.add("has-entered");
     forceScrollTop();
     requestAnimationFrame(() => {
       forceScrollTop();
       resizeStage();
       resetHeroSequenceState({ resetScroll: false });
-      scheduleEntryTransitionRelease(420);
+      scheduleEntryTransitionRelease(100);
     });
   };
 
@@ -165,14 +168,14 @@
     runtime.setCursorVisible(false);
     document.body.classList.add("is-unfolding");
 
-    window.setTimeout(() => {
+    entryUnfoldTimer = window.setTimeout(() => {
       document.body.classList.remove("is-unfolding");
       document.body.classList.add("is-entry-curtain-ready");
 
-      window.setTimeout(() => {
+      entryPrepaintTimer = window.setTimeout(() => {
         document.body.classList.remove("is-entry-curtain-ready");
         document.body.classList.add("is-entering");
-        window.setTimeout(completeEntryTransition, ENTRY_CURTAIN_MS + ENTRY_CURTAIN_HOLD_MS);
+        entryCurtainTimer = window.setTimeout(completeEntryTransition, ENTRY_CURTAIN_MS + ENTRY_CURTAIN_HOLD_MS);
       }, ENTRY_CURTAIN_PREPAINT_MS);
     }, ENTRY_UNFOLD_MS);
   };
@@ -691,9 +694,15 @@
   };
 
   const handleProgrammaticSectionJump = (event) => {
-    if (event.detail?.targetId !== "hero") return;
+    const targetId = event.detail?.targetId;
+    if (targetId !== "hero" && !DEEP_LINK_TARGETS.has(targetId)) return;
+    // An explicit navigation supersedes the entry/curtain scroll guards.
+    window.clearTimeout(postEntryGuardTimer);
+    postEntryGuardTimer = 0;
+    postEntryGuardUntil = 0;
+    heroWasReadyForHandoff = isHeroReadyForHandoff();
     resetHeroAboutHandoff({ force: true });
-    settleHeroStart({ holdMs: 900 });
+    if (targetId === "hero") settleHeroStart({ holdMs: 900 });
   };
 
   const blockEntryScroll = (event) => {
@@ -795,8 +804,17 @@
   window.addEventListener("resize", updateHeroAboutHandoff);
   window.addEventListener("lucian:programmatic-section-jump", handleProgrammaticSectionJump);
 
-  window.addEventListener("pageshow", () => {
-    if (document.body.classList.contains("has-entered")) return;
+  window.addEventListener("pageshow", (event) => {
+    if (document.body.classList.contains("has-entered")) {
+      // pagehide may cancel the short scroll-release timer after the reveal.
+      if (event.persisted && entryTransitionLocked) releaseEntryTransitionScroll();
+      if (event.persisted) updateHeroAboutHandoff();
+      return;
+    }
+    if (event.persisted && runtime.isEntered()) {
+      completeEntryTransition();
+      return;
+    }
     resetHeroSequenceState({ resetScroll: true });
   });
 
@@ -816,8 +834,11 @@
     attributeFilter: ["class"],
   });
 
-  window.addEventListener("pagehide", () => {
+  window.addEventListener("pagehide", (event) => {
     window.clearTimeout(entryTransitionReleaseTimer);
+    window.clearTimeout(entryUnfoldTimer);
+    window.clearTimeout(entryPrepaintTimer);
+    window.clearTimeout(entryCurtainTimer);
     window.clearTimeout(postEntryGuardTimer);
     window.clearTimeout(heroHandoffTimer);
     window.clearTimeout(heroHandoffReleaseTimer);
@@ -827,6 +848,10 @@
     setHandoffClass(false);
     setReleaseClass(false);
     setReturningClass(false);
+    resetHeroAboutHandoff({ force: true });
+    postEntryGuardUntil = 0;
+    // BFCache keeps this document alive: retain input listeners for Back/Forward.
+    if (event.persisted) return;
     window.removeEventListener("wheel", rememberHeroWheelDirection, { capture: true });
     window.removeEventListener("touchstart", rememberHeroTouchStart, { capture: true });
     window.removeEventListener("touchmove", rememberHeroTouchDirection, { capture: true });
@@ -834,5 +859,5 @@
     window.removeEventListener("scroll", onHeroScroll);
     window.removeEventListener("resize", updateHeroAboutHandoff);
     window.removeEventListener("lucian:programmatic-section-jump", handleProgrammaticSectionJump);
-  }, { once: true });
+  });
 })();

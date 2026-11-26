@@ -81,8 +81,13 @@
   };
 
   const resetFlowingMenuText = (row) => {
+    row.classList.remove("is-flowing");
     row.querySelector(".works-flowing-menu")?.remove();
     row.style.removeProperty("--flowing-menu-distance");
+    const title = getRowText(row);
+    const tag = row.querySelector(".works-row-tags")?.textContent?.trim() || "";
+    row.dataset.featuredTitle = title;
+    row.setAttribute("aria-label", [title, tag].filter(Boolean).join(" · "));
   };
 
   const showFlowingMenu = (row, edge) => {
@@ -120,8 +125,10 @@
   };
 
   worksRows.forEach((row) => {
-    row.removeAttribute("role");
+    row.setAttribute("role", "button");
+    row.setAttribute("aria-haspopup", "dialog");
     if (!row.hasAttribute("tabindex")) row.setAttribute("tabindex", "0");
+    resetFlowingMenuText(row);
 
     row.addEventListener("mouseenter", (event) => {
       hideWorksPreview();

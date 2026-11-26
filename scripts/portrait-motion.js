@@ -14,6 +14,12 @@
   let currentProgressValue = 0;
   let currentExit = 0;
   let scrubRaf = null;
+  let renderRaf = null;
+  let pageActive = true;
+  let sectionNearViewport = false;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const connection = navigator.connection;
+  const canUseVideo = () => !reducedMotion.matches && !connection?.saveData;
   let aboutRevealUnits = [];
   let centeredRevealActive = false;
   let centeredRevealArmed = false;
@@ -56,7 +62,7 @@
   };
 
   const ensurePortraitVideoLoaded = () => {
-    if (!video || portraitVideoLoadStarted) return;
+    if (!video || portraitVideoLoadStarted || !canUseVideo()) return;
     const src = video.dataset.src;
     portraitVideoLoadStarted = true;
     if (!src) return;
@@ -103,7 +109,7 @@
   };
 
   const effectiveVideoDuration = () => {
-    if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return 0;
+    if (!canUseVideo() || !video || !Number.isFinite(video.duration) || video.duration <= 0) return 0;
     return Math.min(video.duration, PORTRAIT_SCRUB_SECONDS);
   };
 
@@ -261,6 +267,7 @@
     section.style.setProperty("--portrait-exit", "0.0000");
     setPortraitVideoTarget(scrollTurnProgress);
     renderAboutReveal();
+    syncMotion();
   };
 
   const armCenteredRevealAfterAnchor = () => {
@@ -314,6 +321,7 @@
     smoothedVideoTime = targetVideoTime;
     armCenteredRevealAfterAnchor();
     renderAboutReveal();
+    syncMotion();
   };
 
   const advanceCenteredReveal = (delta, { source = "wheel", allowBeforeArmed = false } = {}) => {
@@ -351,6 +359,7 @@
     targetProgressValue = 0;
     targetExit = 0;
     syncCenteredPortrait();
+    syncMotion();
     lockToCenteredAnchor();
     if (
       direction < 0
@@ -484,9 +493,37 @@
     video.currentTime = nextTime;
   };
 
+  const shouldRunMotion = () => (
+    pageActive
+    && !document.hidden
+    && document.body.classList.contains("has-entered")
+    && (sectionNearViewport || centeredRevealActive || document.body.classList.contains("hero-about-handoff-active"))
+  );
+
+  const stopMotion = () => {
+    if (scrubRaf !== null) cancelAnimationFrame(scrubRaf);
+    if (renderRaf !== null) cancelAnimationFrame(renderRaf);
+    scrubRaf = null;
+    renderRaf = null;
+  };
+
+  const syncMotion = () => {
+    const rect = section.getBoundingClientRect();
+    const vh = window.innerHeight || 1;
+    // Entry temporarily hides About (an all-zero rect is not a nearby section).
+    sectionNearViewport = document.body.classList.contains("has-entered")
+      && rect.width > 0 && rect.height > 0 && rect.top <= vh * 1.1 && rect.bottom >= -vh * 0.1;
+    if (!shouldRunMotion()) {
+      stopMotion();
+      return;
+    }
+    if (renderRaf === null) renderRaf = requestAnimationFrame(renderMotion);
+    if (effectiveVideoDuration() > 0 && scrubRaf === null) scrubRaf = requestAnimationFrame(scrubVideo);
+  };
+
   const scrubVideo = () => {
-    scrubRaf = requestAnimationFrame(scrubVideo);
-    if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
+    scrubRaf = null;
+    if (!shouldRunMotion() || effectiveVideoDuration() <= 0) return;
     // Critically-damped chase — same easing model as the CSS variables.
     // No dead zone, no stepped jumps; the face turn reads as silk.
     smoothedVideoTime += (targetVideoTime - smoothedVideoTime) * 0.16;
@@ -495,13 +532,16 @@
     if (Math.abs(smoothedVideoTime - video.currentTime) > seekThreshold()) {
       commitVideoSeek(smoothedVideoTime);
     }
+    scrubRaf = requestAnimationFrame(scrubVideo);
   };
 
   const renderMotion = () => {
+    renderRaf = null;
+    if (!shouldRunMotion()) return;
     if (centeredRevealActive) {
       if (!isCenteredRevealInRange()) {
         releaseCenteredReveal({ force: true });
-        requestAnimationFrame(renderMotion);
+        syncMotion();
         return;
       }
       targetTextEnter = 0;
@@ -538,11 +578,13 @@
     section.style.setProperty("--portrait-exit", currentExit.toFixed(4));
     renderAboutReveal();
 
-    requestAnimationFrame(renderMotion);
+    if (shouldRunMotion()) renderRaf = requestAnimationFrame(renderMotion);
   };
 
   const update = () => {
     ticking = false;
+    syncMotion();
+    if (!pageActive || document.hidden || !document.body.classList.contains("has-entered")) return;
     if (document.body.classList.contains("hero-about-handoff-active")) return;
     if (centeredRevealActive) {
       lockToCenteredAnchor();
@@ -550,7 +592,7 @@
     }
 
     const rect = section.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 1.25 && rect.bottom > -window.innerHeight * 0.35) {
+    if (sectionNearViewport) {
       ensurePortraitVideoLoaded();
     }
     const scrollable = rect.height - window.innerHeight;
@@ -607,10 +649,10 @@
     video.pause();
     const markVideoReady = () => {
       resetVideoToFirstFrame();
-      section.classList.add("is-portrait-video-ready");
       update();
     };
     video.addEventListener("seeked", () => {
+      if (!shouldRunMotion() || !canUseVideo()) return;
       if (deferredSeekTime === null || !Number.isFinite(deferredSeekTime)) return;
       const nextTime = deferredSeekTime;
       deferredSeekTime = null;
@@ -622,23 +664,16 @@
       markVideoReady();
     }, { once: true });
     video.addEventListener("canplay", () => {
-      section.classList.add("is-portrait-video-ready");
-    }, { once: true });
+      section.classList.toggle("is-portrait-video-ready", canUseVideo());
+      syncMotion();
+    });
+    video.addEventListener("error", () => section.classList.remove("is-portrait-video-ready"));
     if (video.readyState >= 1) markVideoReady();
-    scrubVideo();
   }
 
-  if (video && video.dataset.src && "IntersectionObserver" in window) {
-    const portraitVideoObserver = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      ensurePortraitVideoLoaded();
-      portraitVideoObserver.disconnect();
-    }, { rootMargin: "85% 0px" });
-    portraitVideoObserver.observe(section);
-    window.addEventListener("pagehide", () => {
-      portraitVideoObserver.disconnect();
-    }, { once: true });
-  }
+  const portraitObserver = "IntersectionObserver" in window
+    ? new IntersectionObserver(update, { rootMargin: "10% 0px" }) : null;
+  portraitObserver?.observe(section);
 
   window.LucianAboutMotion = {
     startCenteredReveal: ({ anchorY = sectionTop(), initialEnter = 0.12 } = {}) => {
@@ -658,6 +693,7 @@
       section.style.setProperty("--portrait-enter", currentEnter.toFixed(4));
       section.style.setProperty("--portrait-progress", currentProgressValue.toFixed(4));
       renderAboutReveal();
+      syncMotion();
     },
     refresh: () => {
       window.requestAnimationFrame(() => {
@@ -678,7 +714,7 @@
   };
 
   refreshAboutReveal();
-  renderMotion();
+  renderAboutReveal();
 
   window.addEventListener("scroll", () => {
     if (ticking) return;
@@ -753,12 +789,38 @@
       return;
     }
     releaseCenteredReveal({ force: true });
+    syncMotion();
   });
 
   update();
+  window.addEventListener("resize", update);
+  window.addEventListener("lucian:site-entered", update);
+  window.addEventListener("lucian:hero-about-handoff", update);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopMotion();
+    else update();
+  });
+  const refreshVideoPreference = () => {
+    section.classList.toggle("is-portrait-video-ready", canUseVideo() && video?.readyState >= 2);
+    update();
+  };
+  reducedMotion.addEventListener("change", refreshVideoPreference);
+  connection?.addEventListener?.("change", refreshVideoPreference);
   window.addEventListener("pagehide", () => {
-    if (scrubRaf) cancelAnimationFrame(scrubRaf);
+    pageActive = false;
+    stopMotion();
+    cancelCenteredRevealArm();
+    portraitObserver?.disconnect();
     setCenteredRevealClass(false);
-  }, { once: true });
+  });
+  window.addEventListener("pageshow", () => {
+    pageActive = true;
+    portraitObserver?.observe(section);
+    if (centeredRevealActive) {
+      setCenteredRevealClass(true);
+      armCenteredRevealAfterAnchor();
+    }
+    update();
+  });
 })();
 

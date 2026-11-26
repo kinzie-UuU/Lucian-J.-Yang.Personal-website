@@ -1,21 +1,43 @@
-# Source raster files have WebP runtime equivalents.
-images/**/*.png
-images/**/*.jpg
-images/**/*.jpeg
-!images/favicons/*.png
+# Omit directory trailing slashes so Vercel excludes them before traversing
+# Unicode children on Windows.
+images/works/_new2024
+images/works/aigc
+.vercel
+.env*
+node_modules
+.claude
+research/chrome-headless-profile
+research/chrome-profile
+research/nuageboi.html
+codex_misfire_backup_20260425_1538
+_tmp_*
+_tmp_*.png
+_archive_not_used_by_index_*
+public
+models/house.glb
+models/nexus_studios-candle-111.glb
 
-# Large local fonts excluded from runtime; CSS falls back to system sans fonts.
-fonts/MiSans/
-fonts/空心晴宋体-v2.00/SkyHeartClearSerifSC-Regular.ttf
+# Source raster files have WebP runtime equivalents. Basename globs also work
+# with Unicode Windows paths in Vercel CLI's bundled ignore implementation.
+*.png
+*.jpg
+*.jpeg
+!images/favicons/*.png
+!models/lion_head/textures/*_1k.jpg
+
+# Runtime fonts use WOFF2; retain TTF source files locally only.
+*.ttf
+fonts/MiSans
 # Unused font families (not referenced in fonts.css)
-fonts/CabinetGrotesk/
-fonts/Satoshi/
-fonts/Outfit_Complete/
-fonts/TrenchSlab_Complete/
-fonts/Major_Mono_Display,Playfair_Display/
+fonts/CabinetGrotesk
+fonts/Satoshi
+fonts/Outfit_Complete
+fonts/TrenchSlab_Complete
+fonts/Major_Mono_Display,Playfair_Display
 
 # Stale video files not referenced by index.html
 videos/portrait-scrub.mp4
+videos/portrait-scrub-60fps.mp4
 videos/Video 8.mp4
 
 # Original lion textures are kept locally; the glTF uses the 1K versions.

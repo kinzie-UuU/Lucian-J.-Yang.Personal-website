@@ -27,6 +27,10 @@ Entry is the site's opening gate. It renders the vertical archive year marquee, 
 - Produces `entry-key-ready` after progress completes and the archive year marquee has stopped on `2026`.
 - Produces `lucian:site-entered` when the entry transition completes.
 - Entry replay from avatar has been removed; `lucian:return-to-entry` is kept only as a legacy reset signal for listeners.
+- An explicit `lucian:programmatic-section-jump` cancels entry and curtain scroll guards so quick navigation cannot pull the destination back to Hero.
+- The progress interval is 900 ms, archive marquee 1100 ms, and entry curtain 700 ms. Progress uses `scaleX` instead of layout-changing width; reduced-motion enters without this timed sequence.
+- Works remains hidden until entry completes, preventing below-the-gate lazy images from competing with the Hero.
+- `pagehide` cancels transition timers and scroll guards. A BFCache restore retains input listeners and finishes an interrupted entry; the loader can restart if entry had not begun.
 
 ## Change Checklist
 
@@ -42,3 +46,5 @@ Entry is the site's opening gate. It renders the vertical archive year marquee, 
 - Auto-enter works.
 - Wheel/touch enter works.
 - Bottom avatar dock expands without replaying Entry.
+- Immediately after entry completes, jump to Works; keep the destination after scrolling. Repeat immediately after returning to Hero.
+- Navigate away and Back during Entry and after Hero/About interaction; verify no persistent scroll lock and normal next navigation.

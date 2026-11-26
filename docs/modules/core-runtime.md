@@ -33,6 +33,15 @@ The core runtime makes the static page behave like a coordinated application whi
 
 `window.LucianRuntime` is the shared bridge for sound, language, gallery closing, precision cursor state, field pointer state, Hero reset, Hero resize, and entered-state helpers.
 
+## Audio Lifecycle
+
+- `scripts/audio-feedback.js` exposes `window.LucianAudio`; the runtime bridge preserves its existing sound, tone, background-music, and pause/resume APIs.
+- Sound defaults to OFF. Header controls may restore a stored ON preference, but the MP3 and AudioContext are created only on a visible page after real user activation. Entry may record a background-music request without fetching the file.
+- Pending `audio.play()` results are checked against the latest playback request, preference, and page visibility. A quick OFF/ON toggle cannot let an earlier Promise restart muted music or pause newer playback.
+- Cancelling a volume fade settles its Promise. This prevents an older header mute handler from waiting indefinitely or suspending a newer ON interaction.
+- Hidden tabs and `pagehide` immediately pause music and suspend the AudioContext while remembering the request. Automatic visible/pageshow restoration requires the ON preference, previous user activation, and the remembered music request.
+- `node tools/audio-runtime.test.js` verifies these lifecycle and race behaviors using the real module with silent media stubs. Browser QA should still toggle SOUND rapidly and check background/foreground restoration.
+
 ## Change Checklist
 
 - Keep `index.html` as the single page entry.

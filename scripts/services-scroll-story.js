@@ -4,6 +4,18 @@
   if (!section || !accordionItems.length) return;
 
   let accordionActiveIndex = -1;
+  let renderedLanguage = "";
+  const accordion = section.querySelector(".services-accordion");
+
+  accordionItems.forEach((item, index) => {
+    const content = item.querySelector(".services-accordion-content");
+    const body = item.querySelector(".services-accordion-body");
+    if (content) {
+      content.id = `service-panel-${index + 1}`;
+      item.setAttribute("aria-controls", content.id);
+    }
+    if (body) body.id = `service-description-${index + 1}`;
+  });
 
   const currentLang = () => (
     document.documentElement.lang === "en"
@@ -21,10 +33,17 @@
       const isActive = itemIndex === nextIndex;
       item.classList.toggle("is-active", isActive);
       item.setAttribute("aria-expanded", isActive ? "true" : "false");
+      item.querySelector(".services-accordion-content")?.setAttribute("aria-hidden", String(!isActive));
+      if (isActive) item.setAttribute("aria-describedby", `service-description-${itemIndex + 1}`);
+      else item.removeAttribute("aria-describedby");
     });
   };
 
   const rebuildServicesStoryText = () => {
+    const language = currentLang();
+    if (renderedLanguage === language) return;
+    renderedLanguage = language;
+    accordion?.setAttribute("aria-label", language === "en" ? "Design services" : "服务能力");
     accordionItems.forEach((item) => {
       const label = item.querySelector(".services-accordion-label");
       const kicker = item.querySelector(".services-accordion-kicker");
@@ -53,9 +72,21 @@
   setAccordionActive(0);
 
   accordionItems.forEach((item, index) => {
-    item.addEventListener("pointerenter", () => setAccordionActive(index));
+    item.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse") setAccordionActive(index);
+    });
     item.addEventListener("focus", () => setAccordionActive(index));
     item.addEventListener("click", () => setAccordionActive(index));
+    item.addEventListener("keydown", (event) => {
+      let nextIndex;
+      if (event.key === "ArrowRight") nextIndex = (index + 1) % accordionItems.length;
+      else if (event.key === "ArrowLeft") nextIndex = (index - 1 + accordionItems.length) % accordionItems.length;
+      else if (event.key === "Home") nextIndex = 0;
+      else if (event.key === "End") nextIndex = accordionItems.length - 1;
+      else return;
+      event.preventDefault();
+      accordionItems[nextIndex].focus();
+    });
   });
 
   window.addEventListener("lucian:site-entered", rebuildServicesStoryText);

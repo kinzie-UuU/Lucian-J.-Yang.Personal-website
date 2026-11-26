@@ -3,6 +3,8 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const { spawnSync } = require("child_process");
+const { collectRuntimeAssets, deploymentExclusions } = require("./project-assets");
 
 const root = path.resolve(__dirname, "..");
 const indexPath = path.join(root, "index.html");
@@ -170,7 +172,7 @@ jsRefs.forEach((src) => {
   }
 });
 
-["site-data.js", "three.min.js"].forEach((requiredFile) => {
+["site-data.js"].forEach((requiredFile) => {
   if (exists(requiredFile)) {
     log(`OK required ${requiredFile}`);
   } else {
@@ -202,14 +204,24 @@ if (exists("site-data.js")) {
   }
 }
 
+const excluded = deploymentExclusions();
+for (const [reference, sources] of collectRuntimeAssets()) {
+  for (const source of sources) addAssetRef(reference, source);
+}
 log(`Found ${assetRefs.size} asset references`);
 assetRefs.forEach((sources, reference) => {
-  if (exists(reference)) {
+  if (excluded(reference)) {
+    errors.push(`Deployment excludes ${reference} referenced by ${Array.from(sources).join(", ")}`);
+  } else if (exists(reference)) {
     log(`OK asset ${reference}`);
   } else {
     errors.push(`Missing asset ${reference} referenced by ${Array.from(sources).join(", ")}`);
   }
 });
+
+const buildCheck = spawnSync(process.execPath, [path.join(__dirname, "build.js"), "--check"], { encoding: "utf8" });
+if (buildCheck.status !== 0) errors.push(`Source/bundle/version check failed: ${(buildCheck.stderr || buildCheck.error?.message || buildCheck.stdout).trim()}`);
+else log("OK source → dist → HTML versions");
 
 if (errors.length > 0) {
   log("");

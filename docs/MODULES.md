@@ -113,7 +113,7 @@ Owned files:
 - `index.html`
 - `styles/about.css`
 - `scripts/portrait-motion.js`
-- `videos/portrait-scrub-60fps.mp4`
+- `videos/portrait-scrub-60fps-v2.mp4`
 - `images/9999.png`
 
 Responsibilities:

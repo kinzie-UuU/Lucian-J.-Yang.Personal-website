@@ -63,7 +63,7 @@ This list mirrors the current `index.html` order.
 
 - Entry: `index.html`, `styles/home.css`, `styles/entry-hero-experience.css`, `scripts/entry-key-model.js`, `scripts/entry-hero-experience.js`.
 - Hero: `index.html`, `styles/home.css`, `styles/entry-hero-experience.css`, `scripts/hero-state-runtime.js`, `scripts/hero-sequence-runtime.js`, `scripts/hero-tv-controls.js`, `scripts/entry-hero-experience.js`, `images/works/aigc-video/莉栗说新年篇.mp4`.
-- About/Portrait: `index.html`, `styles/about.css`, `scripts/portrait-motion.js`, `videos/portrait-scrub-60fps.mp4`, `images/9999.webp`.
+- About/Portrait: `index.html`, `styles/about.css`, `scripts/portrait-motion.js`, `videos/portrait-scrub-60fps-v2.mp4`, `images/9999.webp`.
 - Services: `index.html`, `styles/services.css`, `scripts/services-scroll-story.js`, `site-data.js`; current rebuild connects directly after About as a normal page section with a left "Why Work With Me" statement block and right interactive service cards.
 - Works: `index.html`, `styles/works.css`, `scripts/works-hover-preview.js`, `scripts/section-flow.js`, `site-data.js`.
 - Scroll curtains: `index.html`, `styles/shared-motion.css`, `scripts/scroll-curtain-transitions.js`, GSAP vendor files; natural mouse-wheel handoffs are separate from bottom-nav click transitions.
