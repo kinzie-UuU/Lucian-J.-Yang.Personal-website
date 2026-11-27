@@ -479,6 +479,7 @@ html[lang="zh-CN"] .about-detail {
   perspective: 1200px;
 }
 
+.portrait-video,
 .portrait-image {
   filter:
     saturate(0.98)
@@ -496,6 +497,7 @@ html[lang="zh-CN"] .about-detail {
   mask-image: radial-gradient(64% 68% at 50% 45%, #000 56%, rgba(0, 0, 0, 0.78) 76%, transparent 98%);
 }
 
+body.about-centered-reveal-active .portrait-video,
 body.about-centered-reveal-active .portrait-image {
   transform:
     translate3d(calc(-50% + var(--portrait-shift-x)), calc(-50% + var(--portrait-shift-y)), 0)
