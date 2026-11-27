@@ -465,18 +465,12 @@ html[lang="zh-CN"] .about-detail {
     transform 260ms cubic-bezier(0.19, 1, 0.22, 1);
 }
 
-/* Studio portrait 3D depth & warm sheen override */
+/* Studio portrait subtle depth & warm sheen override */
 .portrait-about-wrapper {
-  --portrait-tilt-x: 0deg;
-  --portrait-tilt-y: 0deg;
   --portrait-shift-x: 0px;
   --portrait-shift-y: 0px;
   --portrait-light-x: 48%;
   --portrait-light-y: 36%;
-}
-
-.portrait-canvas {
-  perspective: 1200px;
 }
 
 .portrait-video,
@@ -488,23 +482,17 @@ html[lang="zh-CN"] .about-detail {
     blur(calc((1 - var(--portrait-enter)) * 8px + var(--portrait-exit) * 10px));
   transform:
     translate3d(calc(-50% + var(--portrait-shift-x)), calc(-50% + var(--portrait-media-y) + var(--portrait-shift-y)), 0)
-    perspective(1200px)
-    rotateX(var(--portrait-tilt-x))
-    rotateY(var(--portrait-tilt-y))
-    scale(calc(1.04 - var(--portrait-enter) * 0.04 + var(--portrait-progress) * 0.035 - var(--portrait-exit) * 0.018));
+    scale(calc(1.03 - var(--portrait-enter) * 0.03 + var(--portrait-progress) * 0.025 - var(--portrait-exit) * 0.015));
   transform-origin: 50% 48%;
-  -webkit-mask-image: radial-gradient(64% 68% at 50% 45%, #000 56%, rgba(0, 0, 0, 0.78) 76%, transparent 98%);
-  mask-image: radial-gradient(64% 68% at 50% 45%, #000 56%, rgba(0, 0, 0, 0.78) 76%, transparent 98%);
+  -webkit-mask-image: radial-gradient(72% 78% at 50% 46%, #000 62%, rgba(0, 0, 0, 0.85) 82%, transparent 100%);
+  mask-image: radial-gradient(72% 78% at 50% 46%, #000 62%, rgba(0, 0, 0, 0.85) 82%, transparent 100%);
 }
 
 body.about-centered-reveal-active .portrait-video,
 body.about-centered-reveal-active .portrait-image {
   transform:
     translate3d(calc(-50% + var(--portrait-shift-x)), calc(-50% + var(--portrait-shift-y)), 0)
-    perspective(1200px)
-    rotateX(var(--portrait-tilt-x))
-    rotateY(var(--portrait-tilt-y))
-    scale(calc(1.04 - var(--portrait-enter) * 0.04 + var(--portrait-progress) * 0.035 - var(--portrait-exit) * 0.018));
+    scale(calc(1.03 - var(--portrait-enter) * 0.03 + var(--portrait-progress) * 0.025 - var(--portrait-exit) * 0.015));
 }
 
 .portrait-overlay {
