@@ -45,7 +45,7 @@ node --check site-data.js
 
 After JS edits, run `node --check` on every touched `scripts/*.js` file.
 
-The build updates every local CSS/JS version in `index.html`. `--check` is read-only and fails for missing inputs, stale bundles, manifest hashes, or HTML versions. `check-project.js` also checks runtime asset literals, same-site social images, and `.vercelignore` exclusions.
+The build updates every local CSS/JS version in `index.html`. `--check` is read-only and fails for missing inputs, stale bundles, manifest hashes, or HTML versions. `check-project.js` also checks runtime asset literals and same-site social images.
 
 For fuller browser smoke QA:
 
