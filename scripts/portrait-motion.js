@@ -824,3 +824,49 @@
   });
 })();
 
+
+(() => {
+  const section = document.querySelector(".portrait-about-wrapper");
+  if (!section || typeof section.addEventListener !== "function") return;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  let targetX = 0;
+  let targetY = 0;
+  let currentX = 0;
+  let currentY = 0;
+  let rafId = 0;
+
+  const tick = () => {
+    rafId = 0;
+    currentX += (targetX - currentX) * 0.09;
+    currentY += (targetY - currentY) * 0.09;
+    section.style.setProperty("--portrait-tilt-y", `${(currentX * 8.5).toFixed(2)}deg`);
+    section.style.setProperty("--portrait-tilt-x", `${(-currentY * 6.5).toFixed(2)}deg`);
+    section.style.setProperty("--portrait-shift-x", `${(currentX * 14).toFixed(2)}px`);
+    section.style.setProperty("--portrait-shift-y", `${(currentY * 10).toFixed(2)}px`);
+    section.style.setProperty("--portrait-light-x", `${(48 + currentX * 18).toFixed(1)}%`);
+    section.style.setProperty("--portrait-light-y", `${(36 + currentY * 14).toFixed(1)}%`);
+    if (Math.abs(targetX - currentX) > 0.002 || Math.abs(targetY - currentY) > 0.002) {
+      rafId = requestAnimationFrame(tick);
+    }
+  };
+
+  const kick = () => {
+    if (!rafId && !reducedMotion.matches) rafId = requestAnimationFrame(tick);
+  };
+
+  section.addEventListener("pointermove", (event) => {
+    if (reducedMotion.matches || !finePointer.matches) return;
+    const rect = section.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    targetX = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
+    targetY = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
+    kick();
+  }, { passive: true });
+
+  section.addEventListener("pointerleave", () => {
+    targetX = 0;
+    targetY = 0;
+    kick();
+  }, { passive: true });
+})();

@@ -28,13 +28,23 @@ const read = (rel) => {
   return normalize(fs.readFileSync(full, "utf8"));
 };
 
-const concat = (files, label) => {
+const minifyCss = (css) => css
+  .replace(/\/\*[\s\S]*?\*\//g, "")
+  .replace(/\s*\n\s*/g, " ")
+  .replace(/\s{2,}/g, " ")
+  .replace(/\s*([{};,])\s*/g, "$1")
+  .replace(/:\s+/g, ":")
+  .replace(/;}/g, "}")
+  .trim();
+
+const concat = (files, label, { minify = false } = {}) => {
   const parts = files.map((f) => {
     const src = read(f);
     if (!src) return "";
     return `/* --- ${f} --- */\n${src}\n`;
   });
-  const result = parts.join("\n");
+  const joined = parts.join("\n");
+  const result = minify ? minifyCss(joined) : joined;
   const hash = hashOf(result);
   console.log(`  ${label}: ${files.length} files, ${(result.length / 1024).toFixed(1)} KB, hash=${hash}`);
   return { result, hash };
@@ -107,7 +117,7 @@ console.log(checkOnly ? "Checking source, bundles and HTML versions…" : "Build
 
 const vendor = concat(vendorFiles, "vendor.js");
 const app    = concat(appFiles,    "bundle.js");
-const css    = concat(cssFiles,    "bundle.css");
+const css    = concat(cssFiles,    "bundle.css", { minify: true });
 
 const outputs = new Map([
   ["dist/vendor.js", vendor.result],

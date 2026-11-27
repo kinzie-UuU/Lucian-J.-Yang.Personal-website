@@ -78,3 +78,27 @@
   replayToggle.title = "Replay TV video";
   setSoundButtonState(!video.muted && video.volume > 0);
 })();
+
+
+(() => {
+  const screen = document.querySelector("#hero-tv-screen");
+  const media = document.querySelector("#hero-tv-video");
+  if (!screen || media instanceof HTMLVideoElement) return;
+
+  screen.style.cursor = "pointer";
+  const openFeaturedCase = () => {
+    if (window.LucianWorkCase?.open?.("oem:2", { trigger: screen })) return;
+    document.querySelector("#works")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  screen.addEventListener("click", (event) => {
+    event.preventDefault();
+    openFeaturedCase();
+  });
+
+  screen.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    openFeaturedCase();
+  });
+})();

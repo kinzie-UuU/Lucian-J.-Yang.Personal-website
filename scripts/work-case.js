@@ -91,7 +91,10 @@
       '<section class="work-case-cover">' +
         `<div class="work-case-cover-idx">${esc(c.coverIdx)}</div>` +
         '<div class="work-case-cover-headline">' +
-          `<h1 class="work-case-cover-title" id="work-case-title">${esc(c.coverTitle)}<span class="work-case-cover-year">${esc(c.coverYear)}</span></h1>` +
+          '<div class="work-case-cover-main">' +
+            `<h1 class="work-case-cover-title" id="work-case-title">${esc(c.coverTitle)}</h1>` +
+            `<p class="work-case-cover-year">${esc(c.coverYear)}</p>` +
+          "</div>" +
           '<div class="work-case-cover-side">' +
             `<span class="work-case-cover-en">${esc(c.coverEn)}</span>` +
             `<div class="work-case-cover-meta">${esc(c.coverMeta)}</div>` +

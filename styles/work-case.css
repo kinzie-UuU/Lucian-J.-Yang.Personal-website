@@ -7,8 +7,8 @@
 :root {
   --case-bg: #0a0a0b;
   --case-ink: #f3efe7;
-  --case-dim: rgba(243, 239, 231, 0.56);
-  --case-faint: rgba(243, 239, 231, 0.3);
+  --case-dim: rgba(243, 239, 231, 0.68);
+  --case-faint: rgba(243, 239, 231, 0.52);
   --case-line: rgba(243, 239, 231, 0.1);
   --case-gold: #b89a5e;
 }
@@ -434,4 +434,12 @@ body.work-case-open .precision-guides {
   .work-case-cover-meta {
     text-align: left;
   }
+}
+
+.work-case-cover-main {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.work-case-cover-year {
+  margin: 20px 0 0;
 }

@@ -126,6 +126,7 @@ var i18n = {
     "aria_services_overview": "服务体系说明",
     "aria_clients_marquee": "合作客户",
     "aria_wechat_qr": "微信二维码",
+    "aria_hero_tv": "中秋月饼礼盒包装设计 · 点击查看案例",
     "client_sf": "顺丰",
     "client_dreame": "追觅科技",
     "client_sunway": "信维通信",
@@ -265,6 +266,7 @@ var i18n = {
     "aria_services_overview": "Services overview",
     "aria_clients_marquee": "Selected clients",
     "aria_wechat_qr": "WeChat QR code",
+    "aria_hero_tv": "Mid-Autumn gift box packaging · Click to view case study",
     "client_sf": "SF Express",
     "client_dreame": "Dreame",
     "client_sunway": "Sunway Communication",
@@ -5374,7 +5376,10 @@ window.workCaseData = {
       '<section class="work-case-cover">' +
         `<div class="work-case-cover-idx">${esc(c.coverIdx)}</div>` +
         '<div class="work-case-cover-headline">' +
-          `<h1 class="work-case-cover-title" id="work-case-title">${esc(c.coverTitle)}<span class="work-case-cover-year">${esc(c.coverYear)}</span></h1>` +
+          '<div class="work-case-cover-main">' +
+            `<h1 class="work-case-cover-title" id="work-case-title">${esc(c.coverTitle)}</h1>` +
+            `<p class="work-case-cover-year">${esc(c.coverYear)}</p>` +
+          "</div>" +
           '<div class="work-case-cover-side">' +
             `<span class="work-case-cover-en">${esc(c.coverEn)}</span>` +
             `<div class="work-case-cover-meta">${esc(c.coverMeta)}</div>` +
@@ -5864,6 +5869,31 @@ window.workCaseData = {
   replayToggle.title = "Replay TV video";
   setSoundButtonState(!video.muted && video.volume > 0);
 })();
+
+
+(() => {
+  const screen = document.querySelector("#hero-tv-screen");
+  const media = document.querySelector("#hero-tv-video");
+  if (!screen || media instanceof HTMLVideoElement) return;
+
+  screen.style.cursor = "pointer";
+  const openFeaturedCase = () => {
+    if (window.LucianWorkCase?.open?.("oem:2", { trigger: screen })) return;
+    document.querySelector("#works")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  screen.addEventListener("click", (event) => {
+    event.preventDefault();
+    openFeaturedCase();
+  });
+
+  screen.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    openFeaturedCase();
+  });
+})();
+
 
 /* --- scripts/language-controls.js --- */
 (() => {
@@ -8537,6 +8567,52 @@ window.workCaseData = {
   });
 })();
 
+
+(() => {
+  const section = document.querySelector(".portrait-about-wrapper");
+  if (!section || typeof section.addEventListener !== "function") return;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  let targetX = 0;
+  let targetY = 0;
+  let currentX = 0;
+  let currentY = 0;
+  let rafId = 0;
+
+  const tick = () => {
+    rafId = 0;
+    currentX += (targetX - currentX) * 0.09;
+    currentY += (targetY - currentY) * 0.09;
+    section.style.setProperty("--portrait-tilt-y", `${(currentX * 8.5).toFixed(2)}deg`);
+    section.style.setProperty("--portrait-tilt-x", `${(-currentY * 6.5).toFixed(2)}deg`);
+    section.style.setProperty("--portrait-shift-x", `${(currentX * 14).toFixed(2)}px`);
+    section.style.setProperty("--portrait-shift-y", `${(currentY * 10).toFixed(2)}px`);
+    section.style.setProperty("--portrait-light-x", `${(48 + currentX * 18).toFixed(1)}%`);
+    section.style.setProperty("--portrait-light-y", `${(36 + currentY * 14).toFixed(1)}%`);
+    if (Math.abs(targetX - currentX) > 0.002 || Math.abs(targetY - currentY) > 0.002) {
+      rafId = requestAnimationFrame(tick);
+    }
+  };
+
+  const kick = () => {
+    if (!rafId && !reducedMotion.matches) rafId = requestAnimationFrame(tick);
+  };
+
+  section.addEventListener("pointermove", (event) => {
+    if (reducedMotion.matches || !finePointer.matches) return;
+    const rect = section.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    targetX = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
+    targetY = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
+    kick();
+  }, { passive: true });
+
+  section.addEventListener("pointerleave", () => {
+    targetX = 0;
+    targetY = 0;
+    kick();
+  }, { passive: true });
+})();
 
 
 /* --- scripts/scroll-curtain-transitions.js --- */

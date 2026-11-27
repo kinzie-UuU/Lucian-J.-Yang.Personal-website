@@ -379,7 +379,7 @@ html[lang="en"] .service-text-title {
     grid-template-columns: 1fr;
     align-content: center;
     gap: clamp(24px, 4svh, 38px);
-    padding: clamp(92px, 12svh, 118px) 22px clamp(104px, 13svh, 138px);
+    padding: clamp(132px, 16svh, 156px) 22px clamp(104px, 13svh, 138px);
   }
 
   .services-overview {
