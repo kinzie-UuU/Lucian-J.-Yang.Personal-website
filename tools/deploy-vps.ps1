@@ -1,5 +1,5 @@
 ﻿param(
-  [string]$HostIp = "45.62.114.95",
+  [string]$HostIp = $(if ($env:LUCIANYANG_VPS_HOST) { $env:LUCIANYANG_VPS_HOST } else { "45.62.114.95" }),
   [string]$User = "root",
   [int]$Port = 22,
   [string]$RemoteDir = "/var/www/lucianyang",
@@ -34,6 +34,7 @@ try {
   Copy-Item "videos/portrait-pixar-scrub-v3.mp4" (Join-Path $Stage "videos/portrait-pixar-scrub-v3.mp4")
   Copy-Item "audio/liquid-light-loop.mp3" (Join-Path $Stage "audio/liquid-light-loop.mp3")
   Copy-Item -Recurse "images" (Join-Path $Stage "images")
+  Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $Stage "images/9999.png"), (Join-Path $Stage "images/头像.png")
   Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $Stage "images/works/_new2024"), (Join-Path $Stage "images/works/aigc")
   Get-ChildItem -Recurse -File (Join-Path $Stage "images/works") | Where-Object { $_.Extension -in ".png", ".jpg", ".jpeg", ".mp4", ".psd", ".mov" } | Remove-Item -Force
   New-Item -ItemType Directory -Force -Path (Join-Path $Stage "fonts/空心晴宋体-v2.00"), (Join-Path $Stage "fonts/Inter"), (Join-Path $Stage "fonts/Instrument_Serif") | Out-Null
@@ -49,8 +50,9 @@ try {
   & scp @SshKeyArgs -P $Port $Archive "${User}@${HostIp}:/tmp/lucianyang-release.tar.gz"
   if ($LASTEXITCODE -ne 0) { throw "scp upload failed" }
 
-  Write-Host "[4/4] Extracting into $RemoteDir..." -ForegroundColor Cyan
-  & ssh @SshKeyArgs -p $Port "${User}@${HostIp}" "mkdir -p $RemoteDir && find $RemoteDir -mindepth 1 -maxdepth 1 -exec rm -rf {} + && tar -xzf /tmp/lucianyang-release.tar.gz -C $RemoteDir && rm -f /tmp/lucianyang-release.tar.gz && chgrp -R nginx $RemoteDir 2>/dev/null || true && chmod -R a+rX $RemoteDir"
+  Write-Host "[4/4] Extracting atomically into $RemoteDir..." -ForegroundColor Cyan
+  $RemoteCmd = "set -e; NEXT='${RemoteDir}.next'; PREV='${RemoteDir}.prev'; rm -rf `"`$NEXT`" `"`$PREV`"; mkdir -p `"`$NEXT`"; tar -xzf /tmp/lucianyang-release.tar.gz -C `"`$NEXT`"; rm -f /tmp/lucianyang-release.tar.gz; chgrp -R nginx `"`$NEXT`" 2>/dev/null || true; chmod -R a+rX `"`$NEXT`"; if [ -d '$RemoteDir' ]; then mv '$RemoteDir' `"`$PREV`"; fi; mv `"`$NEXT`" '$RemoteDir'; rm -rf `"`$PREV`""
+  & ssh @SshKeyArgs -p $Port "${User}@${HostIp}" $RemoteCmd
   if ($LASTEXITCODE -ne 0) { throw "remote extract failed" }
 
   Write-Host "Deploy complete -> https://www.lucianyang.cn/" -ForegroundColor Green

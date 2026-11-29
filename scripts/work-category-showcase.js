@@ -1,6 +1,9 @@
 (() => {
+  const showcase = document.querySelector("#works-category-showcase");
   const track = document.querySelector("#works-category-track");
-  if (!track) return;
+  if (!showcase || !track) return;
+
+  const isHidden = () => window.getComputedStyle(showcase).display === "none";
 
   // gift merged into main works list (v2); aigc-video merged into aigc card
   const categories = ["brand", "aigc"];
@@ -43,6 +46,10 @@
   };
 
   const render = () => {
+    if (isHidden()) {
+      track.innerHTML = "";
+      return;
+    }
     const lang = getLangKey();
     track.innerHTML = "";
 

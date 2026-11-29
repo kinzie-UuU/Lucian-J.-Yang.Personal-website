@@ -127,6 +127,13 @@ var i18n = {
     "aria_clients_marquee": "合作客户",
     "aria_wechat_qr": "微信二维码",
     "aria_hero_tv": "中秋月饼礼盒包装设计 · 点击查看案例",
+    "aria_back_to_hero": "返回首页",
+    "aria_open_directory": "打开导航目录",
+    "aria_close_gallery": "关闭作品画廊",
+    "aria_close_modal": "关闭",
+    "entry_marquee_prefix": "档案加载中",
+    "contact_status": "2026 · 接受精选项目合作",
+    "nav_directory": "目录",
     "client_sf": "顺丰",
     "client_dreame": "追觅科技",
     "client_sunway": "信维通信",
@@ -267,6 +274,13 @@ var i18n = {
     "aria_clients_marquee": "Selected clients",
     "aria_wechat_qr": "WeChat QR code",
     "aria_hero_tv": "Mid-Autumn gift box packaging · Click to view case study",
+    "aria_back_to_hero": "Back to Hero",
+    "aria_open_directory": "Open directory",
+    "aria_close_gallery": "Close work gallery",
+    "aria_close_modal": "Close",
+    "entry_marquee_prefix": "LOADING ARCHIVE",
+    "contact_status": "Available for selected projects · 2026",
+    "nav_directory": "Directory",
     "client_sf": "SF Express",
     "client_dreame": "Dreame",
     "client_sunway": "Sunway Communication",
@@ -3777,6 +3791,7 @@ window.initLanguageRuntime = ({
     window.LucianWorkCase?.refreshLanguage?.();
     window.LucianWorkInfiniteGallery?.refreshLanguage?.();
     window.LucianWorkCategoryShowcase?.refreshLanguage?.();
+    window.LucianHeaderControls?.refreshLanguage?.();
   };
 
   return {
@@ -5700,11 +5715,14 @@ window.workCaseData = {
 
   const applySoundState = () => {
     const enabled = runtime.isSoundEnabled();
+    const isEn = runtime.getCurrentLang() === "en";
     document.body.classList.toggle("sound-muted", !enabled);
     soundToggle?.setAttribute("aria-pressed", String(enabled));
     soundToggle?.setAttribute(
       "aria-label",
-      enabled ? "Mute site sound" : "Enable site sound"
+      enabled
+        ? (isEn ? "Mute site sound" : "关闭网站声音")
+        : (isEn ? "Enable site sound" : "开启网站声音")
     );
     if (soundStateNode) {
       soundStateNode.textContent = enabled ? "ON" : "OFF";
@@ -5754,12 +5772,18 @@ window.workCaseData = {
 
   const updateFullscreenState = () => {
     const active = isFullscreenActive();
+    const isEn = runtime.getCurrentLang() === "en";
     document.body.classList.toggle("is-fullscreen", active);
     fullscreenToggle?.setAttribute("aria-pressed", String(active));
-    fullscreenToggle?.setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
+    fullscreenToggle?.setAttribute(
+      "aria-label",
+      active
+        ? (isEn ? "Exit fullscreen" : "退出全屏")
+        : (isEn ? "Enter fullscreen" : "进入全屏")
+    );
     if (fullscreenToggle && !fullscreenAvailable) {
       fullscreenToggle.disabled = true;
-      fullscreenToggle.title = runtime.getCurrentLang() === "en"
+      fullscreenToggle.title = isEn
         ? "Fullscreen is not supported in this browser"
         : "当前浏览器不支持全屏";
       fullscreenToggle.setAttribute("aria-label", fullscreenToggle.title);
@@ -5785,6 +5809,13 @@ window.workCaseData = {
   runtime.setSoundEnabled(readStoredBoolean(SOUND_STORAGE_KEY, false));
   applySoundState();
   updateFullscreenState();
+
+  window.LucianHeaderControls = {
+    refreshLanguage() {
+      applySoundState();
+      updateFullscreenState();
+    },
+  };
 })();
 
 
@@ -6831,8 +6862,11 @@ window.workCaseData = {
 
 /* --- scripts/work-category-showcase.js --- */
 (() => {
+  const showcase = document.querySelector("#works-category-showcase");
   const track = document.querySelector("#works-category-track");
-  if (!track) return;
+  if (!showcase || !track) return;
+
+  const isHidden = () => window.getComputedStyle(showcase).display === "none";
 
   // gift merged into main works list (v2); aigc-video merged into aigc card
   const categories = ["brand", "aigc"];
@@ -6875,6 +6909,10 @@ window.workCaseData = {
   };
 
   const render = () => {
+    if (isHidden()) {
+      track.innerHTML = "";
+      return;
+    }
     const lang = getLangKey();
     track.innerHTML = "";
 

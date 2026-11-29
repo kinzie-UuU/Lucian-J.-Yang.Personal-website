@@ -27,11 +27,14 @@
 
   const applySoundState = () => {
     const enabled = runtime.isSoundEnabled();
+    const isEn = runtime.getCurrentLang() === "en";
     document.body.classList.toggle("sound-muted", !enabled);
     soundToggle?.setAttribute("aria-pressed", String(enabled));
     soundToggle?.setAttribute(
       "aria-label",
-      enabled ? "Mute site sound" : "Enable site sound"
+      enabled
+        ? (isEn ? "Mute site sound" : "关闭网站声音")
+        : (isEn ? "Enable site sound" : "开启网站声音")
     );
     if (soundStateNode) {
       soundStateNode.textContent = enabled ? "ON" : "OFF";
@@ -81,12 +84,18 @@
 
   const updateFullscreenState = () => {
     const active = isFullscreenActive();
+    const isEn = runtime.getCurrentLang() === "en";
     document.body.classList.toggle("is-fullscreen", active);
     fullscreenToggle?.setAttribute("aria-pressed", String(active));
-    fullscreenToggle?.setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
+    fullscreenToggle?.setAttribute(
+      "aria-label",
+      active
+        ? (isEn ? "Exit fullscreen" : "退出全屏")
+        : (isEn ? "Enter fullscreen" : "进入全屏")
+    );
     if (fullscreenToggle && !fullscreenAvailable) {
       fullscreenToggle.disabled = true;
-      fullscreenToggle.title = runtime.getCurrentLang() === "en"
+      fullscreenToggle.title = isEn
         ? "Fullscreen is not supported in this browser"
         : "当前浏览器不支持全屏";
       fullscreenToggle.setAttribute("aria-label", fullscreenToggle.title);
@@ -112,4 +121,11 @@
   runtime.setSoundEnabled(readStoredBoolean(SOUND_STORAGE_KEY, false));
   applySoundState();
   updateFullscreenState();
+
+  window.LucianHeaderControls = {
+    refreshLanguage() {
+      applySoundState();
+      updateFullscreenState();
+    },
+  };
 })();

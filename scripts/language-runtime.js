@@ -20,6 +20,7 @@ window.initLanguageRuntime = ({
     window.LucianWorkCase?.refreshLanguage?.();
     window.LucianWorkInfiniteGallery?.refreshLanguage?.();
     window.LucianWorkCategoryShowcase?.refreshLanguage?.();
+    window.LucianHeaderControls?.refreshLanguage?.();
   };
 
   return {
