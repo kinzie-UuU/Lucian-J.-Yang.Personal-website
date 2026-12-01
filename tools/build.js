@@ -37,17 +37,222 @@ const minifyCss = (css) => css
   .replace(/;}/g, "}")
   .trim();
 
-const concat = (files, label, { minify = false } = {}) => {
+const REGEX_PREV_KEYWORDS = new Set([
+  "return", "case", "throw", "in", "of", "typeof", "void", "delete",
+  "else", "do", "new", "yield", "await", "instanceof",
+]);
+const REGEX_PREV_CHARS = new Set("=(,[!&|?:;{}~^+-*%<>".split(""));
+
+const minifyJs = (source) => {
+  const out = [];
+  const templateBraceDepths = [];
+  let i = 0;
+  const len = source.length;
+  let lastToken = "";
+  let lineStart = true;
+
+  const isIdentChar = (ch) => /[A-Za-z0-9_$]/.test(ch);
+  const canStartRegex = () => (
+    !lastToken
+    || REGEX_PREV_CHARS.has(lastToken)
+    || REGEX_PREV_KEYWORDS.has(lastToken)
+  );
+
+  while (i < len) {
+    const ch = source[i];
+    const next = source[i + 1];
+
+    // Single-line comment
+    if (ch === "/" && next === "/") {
+      i += 2;
+      while (i < len && source[i] !== "\n") i += 1;
+      continue;
+    }
+
+    // Multi-line comment
+    if (ch === "/" && next === "*") {
+      i += 2;
+      while (i < len && !(source[i] === "*" && source[i + 1] === "/")) i += 1;
+      i += 2;
+      if (!lineStart && out.length && out[out.length - 1] !== " " && out[out.length - 1] !== "\n") {
+        out.push(" ");
+      }
+      continue;
+    }
+
+    // Strings
+    if (ch === "'" || ch === '"') {
+      const quote = ch;
+      let token = ch;
+      i += 1;
+      while (i < len) {
+        const c = source[i];
+        token += c;
+        i += 1;
+        if (c === "\\" && i < len) {
+          token += source[i];
+          i += 1;
+        } else if (c === quote) {
+          break;
+        }
+      }
+      out.push(token);
+      lastToken = "STR";
+      lineStart = false;
+      continue;
+    }
+
+    // Template literal start or continuation
+    if (ch === "`") {
+      let token = ch;
+      i += 1;
+      while (i < len) {
+        const c = source[i];
+        if (c === "\\" && i + 1 < len) {
+          token += c + source[i + 1];
+          i += 2;
+        } else if (c === "$" && source[i + 1] === "{") {
+          token += "${";
+          i += 2;
+          templateBraceDepths.push(0);
+          break;
+        } else if (c === "`") {
+          token += "`";
+          i += 1;
+          break;
+        } else {
+          token += c;
+          i += 1;
+        }
+      }
+      out.push(token);
+      lastToken = token.endsWith("${") ? "{" : "STR";
+      lineStart = false;
+      continue;
+    }
+
+    // Track braces inside template literal expressions
+    if (templateBraceDepths.length > 0) {
+      if (ch === "{") {
+        templateBraceDepths[templateBraceDepths.length - 1] += 1;
+      } else if (ch === "}") {
+        if (templateBraceDepths[templateBraceDepths.length - 1] === 0) {
+          templateBraceDepths.pop();
+          let token = "}";
+          i += 1;
+          while (i < len) {
+            const c = source[i];
+            if (c === "\\" && i + 1 < len) {
+              token += c + source[i + 1];
+              i += 2;
+            } else if (c === "$" && source[i + 1] === "{") {
+              token += "${";
+              i += 2;
+              templateBraceDepths.push(0);
+              break;
+            } else if (c === "`") {
+              token += "`";
+              i += 1;
+              break;
+            } else {
+              token += c;
+              i += 1;
+            }
+          }
+          out.push(token);
+          lastToken = token.endsWith("${") ? "{" : "STR";
+          lineStart = false;
+          continue;
+        }
+        templateBraceDepths[templateBraceDepths.length - 1] -= 1;
+      }
+    }
+
+    // Regex literal
+    if (ch === "/" && canStartRegex()) {
+      let token = ch;
+      let inClass = false;
+      i += 1;
+      while (i < len) {
+        const c = source[i];
+        token += c;
+        i += 1;
+        if (c === "\\" && i < len) {
+          token += source[i];
+          i += 1;
+        } else if (c === "[") {
+          inClass = true;
+        } else if (c === "]") {
+          inClass = false;
+        } else if (c === "/" && !inClass) {
+          while (i < len && /[a-z]/i.test(source[i])) {
+            token += source[i];
+            i += 1;
+          }
+          break;
+        }
+      }
+      out.push(token);
+      lastToken = "REGEX";
+      lineStart = false;
+      continue;
+    }
+
+    // Newlines: collapse blank lines and trailing spaces
+    if (ch === "\n") {
+      while (out.length && out[out.length - 1] === " ") out.pop();
+      if (out.length && out[out.length - 1] !== "\n") out.push("\n");
+      lineStart = true;
+      i += 1;
+      continue;
+    }
+
+    // Horizontal whitespace: drop leading indentation, collapse runs to single space
+    if (ch === " " || ch === "\t" || ch === "\r") {
+      i += 1;
+      if (!lineStart && out.length && out[out.length - 1] !== " " && out[out.length - 1] !== "\n") {
+        out.push(" ");
+      }
+      continue;
+    }
+
+    // Identifiers / keywords
+    if (isIdentChar(ch)) {
+      let word = ch;
+      i += 1;
+      while (i < len && isIdentChar(source[i])) {
+        word += source[i];
+        i += 1;
+      }
+      out.push(word);
+      lastToken = word;
+      lineStart = false;
+      continue;
+    }
+
+    // Other punctuation / operators
+    out.push(ch);
+    lastToken = ch;
+    lineStart = false;
+    i += 1;
+  }
+
+  return out.join("").trim() + "\n";
+};
+
+const concat = (files, label, { minify = false, minifyMode = null } = {}) => {
   const parts = files.map((f) => {
     const src = read(f);
     if (!src) return "";
     return `/* --- ${f} --- */\n${src}\n`;
   });
   const joined = parts.join("\n");
-  const result = minify ? minifyCss(joined) : joined;
+  const mode = minifyMode || (minify ? "css" : null);
+  const result = mode === "css" ? minifyCss(joined) : mode === "js" ? minifyJs(joined) : joined;
   const hash = hashOf(result);
+  const sourceHash = hashOf(joined);
   console.log(`  ${label}: ${files.length} files, ${(result.length / 1024).toFixed(1)} KB, hash=${hash}`);
-  return { result, hash };
+  return { result, hash, sourceHash };
 };
 
 // ── Vendor bundle (current DOM carousel needs GSAP, not Three.js) ─────────
@@ -116,8 +321,8 @@ const cssFiles = [
 console.log(checkOnly ? "Checking source, bundles and HTML versions…" : "Building bundles…");
 
 const vendor = concat(vendorFiles, "vendor.js");
-const app    = concat(appFiles,    "bundle.js");
-const css    = concat(cssFiles,    "bundle.css", { minify: true });
+const app    = concat(appFiles,    "bundle.js",  { minifyMode: "js" });
+const css    = concat(cssFiles,    "bundle.css", { minifyMode: "css" });
 
 const outputs = new Map([
   ["dist/vendor.js", vendor.result],
@@ -139,7 +344,9 @@ const versionedHtml = html.replace(/(<(?:script|link)\b[^>]*?\b(?:src|href)=["']
 const manifest = {
   vendor: vendor.hash,
   bundle: app.hash,
+  bundleSource: app.sourceHash,
   css:    css.hash,
+  cssSource: css.sourceHash,
 };
 if (checkOnly) {
   const mismatches = [];

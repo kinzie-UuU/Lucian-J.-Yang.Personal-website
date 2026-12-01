@@ -6,6 +6,7 @@
 // Copy and localization data -------------------------------------------------
 var i18n = {
   "zh": {
+    "skip_to_content": "跳到主要内容",
     "nav_about": "关于",
     "nav_services": "服务",
     "nav_works": "作品",
@@ -153,6 +154,7 @@ var i18n = {
     "client_85c": "85°C"
   },
   "en": {
+    "skip_to_content": "Skip to content",
     "nav_about": "About",
     "nav_services": "Services",
     "nav_works": "Works",

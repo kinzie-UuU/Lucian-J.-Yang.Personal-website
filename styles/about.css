@@ -440,7 +440,7 @@ html[lang="zh-CN"] .about-detail {
 .scramble-char {
   display: inline-block;
   white-space: pre;
-  will-change: contents;
+
 }
 
 

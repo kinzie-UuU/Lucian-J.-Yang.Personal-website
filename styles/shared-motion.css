@@ -300,7 +300,8 @@ body.scroll-curtain-locking {
     scroll-behavior: auto !important;
   }
 
-  .reveal {
+  .reveal,
+  [data-reveal] {
     opacity: 1;
     transform: none;
   }
@@ -328,7 +329,11 @@ body.scroll-curtain-locking {
 
 /* Text and service motion layer. */
 [data-reveal] {
-  will-change: opacity, transform, filter;
+  will-change: opacity, transform;
+}
+
+[data-reveal].is-revealed {
+  will-change: auto;
 }
 
 /* Shared section scene motion: keeps each page feeling connected while scrolling. */

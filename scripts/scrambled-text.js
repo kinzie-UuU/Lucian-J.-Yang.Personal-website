@@ -105,7 +105,7 @@
         if (!raf) raf = requestAnimationFrame(render);
       };
 
-      node.addEventListener("pointermove", handleMove);
+      node.addEventListener("pointermove", handleMove, { passive: true });
       cleanups.push(() => {
         if (raf) cancelAnimationFrame(raf);
         node.removeEventListener("pointermove", handleMove);

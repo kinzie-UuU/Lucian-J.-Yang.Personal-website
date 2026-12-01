@@ -22,12 +22,21 @@
     type="font/woff2"
     crossorigin
   >
+  <link
+    rel="preload"
+    href="images/works/oem/24nianzhongqiu/3.webp"
+    as="image"
+    type="image/webp"
+    fetchpriority="high"
+  >
   <meta
     name="description"
     content="OEM 贴牌、礼品福利、系列礼盒与品牌升级包装设计。不是把包装做漂亮，而是让包装在真实条件下成立。"
   >
+  <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://www.lucianyang.cn/">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lucian J. Yang">
   <meta property="og:url" content="https://www.lucianyang.cn/">
   <meta property="og:title" content="Lucian J. Yang | Packaging Judged In Reality">
   <meta property="og:description" content="OEM 贴牌、礼品福利、系列礼盒与品牌升级包装设计。不是把包装做漂亮，而是让包装在真实条件下成立。">
@@ -36,6 +45,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Lucian J. Yang — 中秋月饼礼盒包装设计">
   <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Lucian J. Yang | Packaging Judged In Reality">
   <meta name="twitter:description" content="OEM 贴牌、礼品福利、系列礼盒与品牌升级包装设计。不是把包装做漂亮，而是让包装在真实条件下成立。">
@@ -80,10 +90,11 @@
         .catch(() => {});
     })();
   </script>
-  <link rel="stylesheet" href="dist/bundle.css?v=5f5f56a8">
-  <link rel="stylesheet" href="styles/work-carousel.css?v=cdd675e2">
+  <link rel="stylesheet" href="dist/bundle.css?v=2b5ec972">
+  <link rel="stylesheet" href="styles/work-carousel.css?v=417e249e">
 </head>
 <body>
+  <a class="skip-to-content" href="#about" data-i18n="skip_to_content">跳到主要内容</a>
   <div class="precision-cursor" id="precision-cursor" aria-hidden="true"></div>
   <div class="precision-guides" id="precision-guides" aria-hidden="true"></div>
   <header class="top-meta" aria-label="Site meta">
@@ -196,7 +207,7 @@
       <!-- 媒体 sticky 固定，spacer 提供滚动停留空间 -->
       <div class="portrait-canvas">
         <video class="portrait-video" id="portrait-video" data-src="videos/portrait-pixar-scrub-v3.mp4" poster="images/portrait-studio.webp" muted playsinline preload="none"></video>
-        <img class="portrait-image" src="images/portrait-studio.webp" alt="Lucian J. Yang" loading="lazy" decoding="async">
+        <img class="portrait-image" src="images/portrait-studio.webp" alt="Lucian J. Yang" loading="lazy" decoding="async" width="900" height="1200">
         <div class="portrait-overlay"></div>
         <div class="about-rows reveal">
           <div class="about-layout">
@@ -300,7 +311,7 @@
     <section class="work-carousel-section reveal" id="works-infinite" aria-label="Works carousel gallery">
       <!-- Large image display -->
       <div class="wc-hero" id="wc-hero" aria-hidden="true">
-        <img class="wc-hero-img" id="wc-hero-img" src="images/works/oem/24nianzhongqiu/3.webp" alt="" loading="lazy" decoding="async" draggable="false">
+        <img class="wc-hero-img" id="wc-hero-img" src="images/works/oem/24nianzhongqiu/3.webp" alt="" loading="lazy" decoding="async" draggable="false" width="1920" height="1080">
         <div class="wc-hero-overlay"></div>
       </div>
       <!-- Title row -->
@@ -314,9 +325,9 @@
         <div class="wc-strip" id="wc-strip"></div>
       </div>
       <div class="wc-controls">
-        <button class="wc-prev" aria-label="Previous">←</button>
+        <button class="wc-prev" type="button" aria-label="上一个项目">←</button>
         <div class="wc-dots" id="wc-dots"></div>
-        <button class="wc-next" aria-label="Next">→</button>
+        <button class="wc-next" type="button" aria-label="下一个项目">→</button>
       </div>
       <p class="wc-hint">SCROLL / ARROWS / CLICK</p>
     </section>
@@ -481,7 +492,7 @@
           <div class="contact-email-options">
             <a id="contact-email-address" href="mailto:y1156813759@gmail.com">y1156813759@gmail.com</a>
             <button id="contact-copy-email" type="button" data-i18n="contact_copy_email">复制邮箱</button>
-            <a id="contact-gmail-link" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=y1156813759%40gmail.com" target="_blank" rel="noopener" data-i18n="contact_open_gmail">使用 Gmail</a>
+            <a id="contact-gmail-link" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=y1156813759%40gmail.com" target="_blank" rel="noopener noreferrer" data-i18n="contact_open_gmail">使用 Gmail</a>
           </div>
           <p class="contact-email-note" data-i18n="contact_draft_note">将打开你的邮件应用，由你确认发送；也可以复制邮箱或使用 Gmail。</p>
         </form>
@@ -496,7 +507,7 @@
           <span>Email</span>
         </a>
 
-        <a class="contact-social-icon" href="https://www.instagram.com/dapeng3y/" target="_blank" rel="noopener" aria-label="Instagram">
+        <a class="contact-social-icon" href="https://www.instagram.com/dapeng3y/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
           <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect x="2" y="2" width="20" height="20" rx="5.5" stroke="currentColor" stroke-width="1.6"/>
             <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.6"/>
@@ -506,7 +517,7 @@
         </a>
 
         <!-- X / Twitter -->
-        <a class="contact-social-icon" href="https://x.com/y_jeson993" target="_blank" rel="noopener" aria-label="X (Twitter)">
+        <a class="contact-social-icon" href="https://x.com/y_jeson993" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)">
           <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
             <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L2.25 2.25h6.978l4.259 5.631 4.757-5.631Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z"/>
           </svg>
@@ -532,7 +543,7 @@
       <div class="wechat-qr-modal" id="wechat-qr-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="wechat-qr-id" inert tabindex="-1">
         <div class="wechat-qr-backdrop" id="wechat-qr-backdrop"></div>
         <div class="wechat-qr-card">
-          <img data-src="images/wechat-qr.webp" alt="微信二维码" class="wechat-qr-img" decoding="async">
+          <img data-src="images/wechat-qr.webp" alt="微信二维码" class="wechat-qr-img" decoding="async" width="400" height="400">
           <p class="wechat-qr-id" id="wechat-qr-id">LLovingyourself</p>
           <button class="wechat-qr-close" id="wechat-qr-close" aria-label="关闭" data-i18n-aria-label="aria_close_modal" type="button">×</button>
         </div>
@@ -593,7 +604,7 @@
     <div class="bottom-nav-dock" id="bottom-nav-dock">
     <div class="bottom-nav-console" aria-label="Quick controls">
       <button class="bottom-nav-avatar" id="bottom-nav-avatar" type="button" aria-label="返回首页" data-i18n-aria-label="aria_back_to_hero">
-        <img src="images/头像.webp" alt="" draggable="false">
+        <img src="images/头像.webp" alt="" draggable="false" decoding="async" width="1254" height="1254">
       </button>
       <button class="bottom-nav-directory" id="bottom-nav-directory" type="button" aria-label="打开导航目录" data-i18n-aria-label="aria_open_directory" aria-expanded="false" aria-controls="bottom-nav-menu">
         <span class="bottom-nav-control-label" data-i18n="nav_directory">目录</span>
@@ -626,8 +637,8 @@
     </nav>
   </div>
 
-  <script src="dist/vendor.js?v=ee2ea901"></script>
-  <script src="dist/bundle.js?v=3c4420de"></script>
-  <script src="scripts/work-carousel.js?v=82c50246"></script>
+  <script defer src="dist/vendor.js?v=ee2ea901"></script>
+  <script defer src="dist/bundle.js?v=1e76e0f7"></script>
+  <script defer src="scripts/work-carousel.js?v=82c50246"></script>
 </body>
 </html>
